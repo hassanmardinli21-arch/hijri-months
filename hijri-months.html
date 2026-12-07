@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>التقويم الهجري والميلادي وأوقات الصلاة</title>
+<title>التقويم الشامل وأوقات الصلاة</title>
 <style>
   /* --- المتغيرات (الوضع النهاري) --- */
   :root {
@@ -141,11 +141,23 @@
     font-size: 1rem;
     color: var(--text-main);
     font-weight: 600;
-    margin-bottom: 15px;
+    margin-bottom: 10px;
     line-height: 1.6;
   }
 
   .current-dates span { color: var(--text-latin); }
+
+  .location-text {
+    font-size: 0.9rem;
+    color: var(--text-main);
+    margin-bottom: 15px;
+    font-weight: bold;
+    background: var(--bg-card);
+    display: inline-block;
+    padding: 5px 15px;
+    border-radius: 20px;
+    border: 1px solid var(--border-color);
+  }
 
   .prayer-grid {
     display: grid;
@@ -272,6 +284,8 @@
         <span id="hijriDate" style="font-size: 1.1rem; font-weight: bold; margin-top: 5px; display: inline-block;"></span>
       </div>
       
+      <div class="location-text" id="locationText" style="display: none;">جاري تحديد المدينة...</div>
+
       <div class="prayer-grid" id="prayerGrid">
         <div class="prayer-item" style="grid-column: 1/-1; color: var(--text-sub);">جاري تحديد الموقع وجلب أوقات الصلاة...</div>
       </div>
@@ -311,7 +325,7 @@
       <div class="month-card"><div class="number">12</div><div class="month-name">ديسمبر <small>December</small></div></div>
     </div>
 
-    <div class="footer">تصميم متجاوب — أوقات صلاة تلقائية</div>
+    <div class="footer">تصميم متجاوب — أوقات صلاة دقيقة (Diyanet)</div>
   </div>
 
   <script>
@@ -337,15 +351,11 @@
     function updateDateTime() {
       const now = new Date();
       
-      // الوقت
       const timeOptions = { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true };
       document.getElementById('liveClock').textContent = now.toLocaleTimeString('ar-SA', timeOptions);
 
-      // التاريخ الميلادي
       const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
       const gregorianDate = now.toLocaleDateString('ar-SA', dateOptions);
-      
-      // التاريخ الهجري
       const hijriDate = now.toLocaleDateString('ar-SA-u-ca-islamic-umalqura', dateOptions);
       
       document.getElementById('currentDates').innerHTML = `
@@ -353,14 +363,14 @@
         <span id="hijriDate">${hijriDate}</span>
       `;
     }
-    
     updateDateTime();
     setInterval(updateDateTime, 1000);
 
     // --- 3. جلب أوقات الصلاة ---
     const prayerGrid = document.getElementById('prayerGrid');
+    const locationText = document.getElementById('locationText');
     
-    function displayPrayerTimes(timings, isFallback = false) {
+    function displayPrayerTimes(timings) {
       const prayers = [
         { name: 'الفجر', key: 'Fajr' },
         { name: 'الشروق', key: 'Sunrise' },
@@ -378,16 +388,6 @@
         div.innerHTML = `${p.name} <span>${time}</span>`;
         prayerGrid.appendChild(div);
       });
-
-      if (isFallback) {
-        const note = document.createElement('div');
-        note.style.gridColumn = '1 / -1';
-        note.style.fontSize = '0.8rem';
-        note.style.marginTop = '5px';
-        note.style.color = 'var(--text-sub)';
-        note.textContent = '(تم استخدام مكة المكرمة كموقع افتراضي)';
-        prayerGrid.appendChild(note);
-      }
     }
 
     function fetchPrayerTimes(lat, lon) {
@@ -395,25 +395,25 @@
       // تنسيق التاريخ المطلوب من الـ API (DD-MM-YYYY)
       const formattedDate = `${String(date.getDate()).padStart(2, '0')}-${String(date.getMonth() + 1).padStart(2, '0')}-${date.getFullYear()}`;
       
-      const url = `https://api.aladhan.com/v1/timings/${formattedDate}?latitude=${lat}&longitude=${lon}&method=4`;
+      // استخدام Method 13 (Diyanet) و school=1 (المذهب الحنفي) ليتوافق مع تركيا
+      const url = `https://api.aladhan.com/v1/timings/${formattedDate}?latitude=${lat}&longitude=${lon}&method=13&school=1`;
       
       fetch(url)
         .then(response => response.json())
         .then(data => {
           if (data.code === 200) {
-            displayPrayerTimes(data.data.timings, false);
+            const timings = data.data.timings;
+            const city = data.data.meta.timezone.split('/')[1].replace('_', ' '); // استخراج اسم المدينة من التوقيت الزمني
+            locationText.style.display = 'inline-block';
+            locationText.textContent = `📍 أوقات الصلاة لمدينة: ${city}`;
+            displayPrayerTimes(timings);
           } else {
             throw new Error("API Error");
           }
         })
         .catch(err => {
-          console.warn("API failed, using fallback data.", err);
-          // بيانات احتياطية لتوقيت مكة المكرمة (تقريبية لليوم) لكي لا تظهر الشاشة فارغة
-          const fallbackTimings = {
-            Fajr: "05:15", Sunrise: "06:35", Dhuhr: "12:15", 
-            Asr: "15:30", Maghrib: "18:00", Isha: "19:30"
-          };
-          displayPrayerTimes(fallbackTimings, true);
+          console.warn("API failed.", err);
+          prayerGrid.innerHTML = '<div class="prayer-item" style="grid-column: 1/-1; color: red;">تعذر جلب أوقات الصلاة. تأكد من اتصالك بالإنترنت.</div>';
         });
     }
 
@@ -424,13 +424,16 @@
           fetchPrayerTimes(position.coords.latitude, position.coords.longitude);
         },
         (error) => {
-          // في حال الرفض، استخدم مكة المكرمة
           console.warn("Location denied.", error);
-          fetchPrayerTimes(21.4225, 39.8262);
+          locationText.style.display = 'inline-block';
+          locationText.textContent = '📍 لم يتم السماح بالوصول للموقع (يتم استخدام إسطنبول افتراضياً)';
+          fetchPrayerTimes(41.0082, 28.9784); // إحداثيات إسطنبول
         }
       );
     } else {
-      fetchPrayerTimes(21.4225, 39.8262);
+      locationText.style.display = 'inline-block';
+      locationText.textContent = '📍 المتصفح لا يدعم تحديد الموقع (يتم استخدام إسطنبول افتراضياً)';
+      fetchPrayerTimes(41.0082, 28.9784);
     }
   </script>
 </body>
