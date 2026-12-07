@@ -234,7 +234,6 @@
     border-top: 2px solid var(--border-color);
   }
 
-  /* --- تصميم جدول رمضان --- */
   .ramadan-grid {
     padding: 20px;
     display: grid;
@@ -275,7 +274,6 @@
     font-weight: bold;
   }
 
-  /* --- تصميم المناسبات الدينية --- */
   .events-list {
     padding: 20px;
     display: flex;
@@ -307,9 +305,7 @@
     border: 1px solid var(--border-color);
   }
 
-  .event-info {
-    flex: 1;
-  }
+  .event-info { flex: 1; }
 
   .event-name {
     font-size: 1.1rem;
@@ -431,18 +427,12 @@
 
     <!-- قسم المناسبات الدينية -->
     <div class="section-title">المناسبات الدينية</div>
-    <div class="events-list" id="eventsList">
-      <!-- سيتم تعبئتها برمجياً -->
-    </div>
+    <div class="events-list" id="eventsList"></div>
 
     <!-- قسم التقويم الرمضاني -->
     <div class="section-title">التقويم الرمضاني</div>
-    <div style="text-align: center; padding: 10px; font-size: 0.9rem; color: var(--text-main);" id="ramadanYearTitle">
-      <!-- سيتم تعبئتها برمجياً -->
-    </div>
-    <div class="ramadan-grid" id="ramadanGrid">
-      <!-- سيتم تعبئتها برمجياً -->
-    </div>
+    <div style="text-align: center; padding: 10px; font-size: 0.9rem; color: var(--text-main);" id="ramadanYearTitle"></div>
+    <div class="ramadan-grid" id="ramadanGrid"></div>
 
     <!-- الجدول الهجري -->
     <div class="section-title">الأشهر الهجرية</div>
@@ -503,7 +493,7 @@
     let todayPrayerTimes = null;
     let tomorrowFajrTime = null;
 
-    // دالة مساعدة لتحويل التاريخ الهجري إلى نص
+    // دالة مساعدة لتحويل التاريخ الهجري إلى أجزاء
     function getHijriDateParts(date) {
       const formatter = new Intl.DateTimeFormat('en-US-u-ca-islamic-umalqura', { day: 'numeric', month: 'numeric', year: 'numeric' });
       const parts = formatter.formatToParts(date);
@@ -514,7 +504,7 @@
       };
     }
 
-    // دالة لتحويل التاريخ الميلادي إلى صيغة عربية
+    // دالة لتحويل التاريخ الميلادي إلى نص (يوم شهر)
     function formatGregorian(dateObj) {
       const monthsAr = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
       return `${dateObj.getDate()} ${monthsAr[dateObj.getMonth()]}`;
@@ -670,25 +660,38 @@
         }
       }
 
-      // عداد رمضان
-      const hParts = getHijriDateParts(now);
+      // عداد رمضان (حساب الأيام الدقيق)
       const ramadanCountdownEl = document.getElementById('ramadanCountdown');
       const ramadanBoxEl = document.getElementById('ramadanCountdownBox');
       
-      if (hParts.month === 9) {
-        const daysLeft = 30 - hParts.day;
-        ramadanBoxEl.querySelector('span:first-child').textContent = '🌙 متبقي على انتهاء رمضان:';
-        ramadanCountdownEl.textContent = `${daysLeft} يوم`;
-      } else {
-        let daysLeft = (9 - hParts.month) * 30 - hParts.day + 1;
-        if (daysLeft < 0) daysLeft += 360; // في حال كان الشهر أكبر من 9
+      // إيجاد أول يوم من رمضان القادم
+      let ramadanStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      let foundRamadan = false;
+      
+      for (let i = 0; i < 400; i++) {
+        const testParts = getHijriDateParts(ramadanStart);
+        if (testParts.month === 9 && testParts.day === 1) {
+          foundRamadan = true;
+          break;
+        }
+        ramadanStart.setDate(ramadanStart.getDate() + 1);
+      }
+
+      if (foundRamadan) {
+        const diffTime = ramadanStart - now;
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
         
-        if (daysLeft > 60) {
+        if (diffDays > 0) {
           ramadanBoxEl.querySelector('span:first-child').textContent = '🌙 متبقي على قدوم رمضان:';
-          ramadanCountdownEl.textContent = `~ ${Math.floor(daysLeft / 30)} أشهر`;
+          ramadanCountdownEl.textContent = `${diffDays} يوماً`;
         } else {
-          ramadanBoxEl.querySelector('span:first-child').textContent = '🌙 متبقي على قدوم رمضان:';
-          ramadanCountdownEl.textContent = `${daysLeft} يوم`;
+          // نحن في رمضان
+          let eidStart = new Date(ramadanStart);
+          eidStart.setDate(eidStart.getDate() + 30);
+          const diffEid = eidStart - now;
+          const daysLeft = Math.ceil(diffEid / (1000 * 60 * 60 * 24));
+          ramadanBoxEl.querySelector('span:first-child').textContent = '🌙 متبقي على انتهاء رمضان:';
+          ramadanCountdownEl.textContent = `${daysLeft} يوماً`;
         }
       }
     }
@@ -697,33 +700,23 @@
     // --- 5. توليد جدول رمضان والمناسبات ---
     function generateRamadanAndEvents() {
       const now = new Date();
-      const hNow = getHijriDateParts(now);
       
-      // تحديد سنة رمضان القادمة (إذا انتهى رمضان هذه السنة، نأخذ السنة القادمة)
-      let targetHijriYear = hNow.year;
-      if (hNow.month > 9 || (hNow.month === 9 && hNow.day > 30)) {
-        targetHijriYear++;
-      }
-
-      // إيجاد أول يوم من رمضان
+      // 1. إيجاد أول يوم من رمضان القادم (أو الحالي)
       let ramadanStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      
-      // نبحث عن 1 رمضان (حد أقصى 400 يوم بحثاً)
       for (let i = 0; i < 400; i++) {
         const testParts = getHijriDateParts(ramadanStart);
-        if (testParts.month === 9 && testParts.day === 1 && testParts.year === targetHijriYear) {
+        if (testParts.month === 9 && testParts.day === 1) {
           break;
         }
         ramadanStart.setDate(ramadanStart.getDate() + 1);
       }
 
+      const targetHijriYear = getHijriDateParts(ramadanStart).year;
       document.getElementById('ramadanYearTitle').textContent = `رمضان ${targetHijriYear} هـ`;
 
-      // ملء أيام رمضان
+      // ملء أيام رمضان (30 يوماً)
       const ramadanGrid = document.getElementById('ramadanGrid');
       ramadanGrid.innerHTML = '';
-      
-      // تاريخ اليوم (لتمييز اليوم الحالي)
       const todayStr = now.toDateString();
 
       for (let i = 0; i < 30; i++) {
@@ -732,10 +725,7 @@
         
         const div = document.createElement('div');
         div.className = 'ramadan-day';
-        
-        if (d.toDateString() === todayStr) {
-          div.classList.add('today');
-        }
+        if (d.toDateString() === todayStr) div.classList.add('today');
         
         div.innerHTML = `
           <div class="day-num">${i + 1}</div>
@@ -744,14 +734,35 @@
         ramadanGrid.appendChild(div);
       }
 
-      // توليد المناسبات الدينية (بناءً على أول يوم من رمضان)
+      // 2. حساب المناسبات الدينية بدقة
       const eventsList = document.getElementById('eventsList');
       eventsList.innerHTML = '';
+
+      // دالة لجلب تاريخ محدد بناءً على الشهر واليوم الهجري
+      function getHijriEventDate(targetMonth, targetDay, startFromDate) {
+        let d = new Date(startFromDate.getTime());
+        for (let i = 0; i < 400; i++) {
+          const parts = getHijriDateParts(d);
+          if (parts.month === targetMonth && parts.day === targetDay) {
+            return d;
+          }
+          d.setDate(d.getDate() + 1);
+        }
+        return d;
+      }
+
+      // التواريخ الدقيقة
+      const eidFitrDate = getHijriEventDate(10, 1, ramadanStart); // 1 شوال
+      const arafatDate = getHijriEventDate(12, 9, ramadanStart); // 9 ذو الحجة
+      const eidAdhaDate = getHijriEventDate(12, 10, ramadanStart); // 10 ذو الحجة
+      const newYearDate = getHijriEventDate(1, 1, ramadanStart); // 1 محرم (السنة القادمة)
+      const laylatAlQadr = getHijriEventDate(9, 27, ramadanStart); // 27 رمضان
 
       function addEvent(name, dateObj, icon) {
         const parts = getHijriDateParts(dateObj);
         const div = document.createElement('div');
         div.className = 'event-card';
+        // هنا تم إصلاح الأرقام الغريبة (تم فصل التاريخ الهجري عن الميلادي)
         div.innerHTML = `
           <div class="event-icon">${icon}</div>
           <div class="event-info">
@@ -762,24 +773,6 @@
         eventsList.appendChild(div);
       }
 
-      // التواريخ
-      const eidFitrDate = new Date(ramadanStart); eidFitrDate.setDate(eidFitrDate.getDate() + 29); // أول شوال
-      const arafatDate = new Date(ramadanStart); arafatDate.setDate(arafatDate.getDate() + 69); // 9 ذو الحجة
-      const eidAdhaDate = new Date(ramadanStart); eidAdhaDate.setDate(eidAdhaDate.getDate() + 70); // 10 ذو الحجة
-      
-      // رأس السنة الهجرية القادمة
-      let newYearDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      for (let i = 0; i < 400; i++) {
-         const parts = getHijriDateParts(newYearDate);
-         if (parts.month === 1 && parts.day === 1) break;
-         newYearDate.setDate(newYearDate.getDate() + 1);
-      }
-      
-      // ليلة القدر (27 رمضان)
-      const laylatAlQadr = new Date(ramadanStart);
-      laylatAlQadr.setDate(laylatAlQadr.getDate() + 26);
-
-      // ترتيب المناسبات زمنياً
       const events = [
         { name: 'بداية شهر رمضان', date: ramadanStart, icon: '🌙' },
         { name: 'ليلة القدر (تقديرية)', date: laylatAlQadr, icon: '✨' },
@@ -793,9 +786,7 @@
       events.forEach(ev => addEvent(ev.name, ev.date, ev.icon));
     }
 
-    // تشغيل التوليد بعد تحميل الصفحة
     generateRamadanAndEvents();
-
   </script>
 </body>
 </html>
