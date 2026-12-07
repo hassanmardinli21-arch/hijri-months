@@ -318,6 +318,8 @@
     font-size: 0.85rem;
     color: var(--text-latin);
     font-weight: 600;
+    direction: ltr;
+    text-align: right;
   }
 
   .months {
@@ -510,6 +512,12 @@
       return `${dateObj.getDate()} ${monthsAr[dateObj.getMonth()]}`;
     }
 
+    // دالة لتحويل التاريخ الميلادي بالكامل (يوم شهر سنة)
+    function formatFullGregorian(dateObj) {
+      const monthsAr = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+      return `${dateObj.getDate()} ${monthsAr[dateObj.getMonth()]} ${dateObj.getFullYear()}`;
+    }
+
     // --- 2. الساعة والتاريخ ---
     function updateDateTime() {
       const now = new Date();
@@ -660,11 +668,10 @@
         }
       }
 
-      // عداد رمضان (حساب الأيام الدقيق)
+      // عداد رمضان
       const ramadanCountdownEl = document.getElementById('ramadanCountdown');
       const ramadanBoxEl = document.getElementById('ramadanCountdownBox');
       
-      // إيجاد أول يوم من رمضان القادم
       let ramadanStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
       let foundRamadan = false;
       
@@ -685,7 +692,6 @@
           ramadanBoxEl.querySelector('span:first-child').textContent = '🌙 متبقي على قدوم رمضان:';
           ramadanCountdownEl.textContent = `${diffDays} يوماً`;
         } else {
-          // نحن في رمضان
           let eidStart = new Date(ramadanStart);
           eidStart.setDate(eidStart.getDate() + 30);
           const diffEid = eidStart - now;
@@ -701,7 +707,6 @@
     function generateRamadanAndEvents() {
       const now = new Date();
       
-      // 1. إيجاد أول يوم من رمضان القادم (أو الحالي)
       let ramadanStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
       for (let i = 0; i < 400; i++) {
         const testParts = getHijriDateParts(ramadanStart);
@@ -714,7 +719,6 @@
       const targetHijriYear = getHijriDateParts(ramadanStart).year;
       document.getElementById('ramadanYearTitle').textContent = `رمضان ${targetHijriYear} هـ`;
 
-      // ملء أيام رمضان (30 يوماً)
       const ramadanGrid = document.getElementById('ramadanGrid');
       ramadanGrid.innerHTML = '';
       const todayStr = now.toDateString();
@@ -734,11 +738,9 @@
         ramadanGrid.appendChild(div);
       }
 
-      // 2. حساب المناسبات الدينية بدقة
       const eventsList = document.getElementById('eventsList');
       eventsList.innerHTML = '';
 
-      // دالة لجلب تاريخ محدد بناءً على الشهر واليوم الهجري
       function getHijriEventDate(targetMonth, targetDay, startFromDate) {
         let d = new Date(startFromDate.getTime());
         for (let i = 0; i < 400; i++) {
@@ -751,23 +753,26 @@
         return d;
       }
 
-      // التواريخ الدقيقة
-      const eidFitrDate = getHijriEventDate(10, 1, ramadanStart); // 1 شوال
-      const arafatDate = getHijriEventDate(12, 9, ramadanStart); // 9 ذو الحجة
-      const eidAdhaDate = getHijriEventDate(12, 10, ramadanStart); // 10 ذو الحجة
-      const newYearDate = getHijriEventDate(1, 1, ramadanStart); // 1 محرم (السنة القادمة)
-      const laylatAlQadr = getHijriEventDate(9, 27, ramadanStart); // 27 رمضان
+      const eidFitrDate = getHijriEventDate(10, 1, ramadanStart);
+      const arafatDate = getHijriEventDate(12, 9, ramadanStart);
+      const eidAdhaDate = getHijriEventDate(12, 10, ramadanStart);
+      const newYearDate = getHijriEventDate(1, 1, ramadanStart);
+      const laylatAlQadr = getHijriEventDate(9, 27, ramadanStart);
 
       function addEvent(name, dateObj, icon) {
         const parts = getHijriDateParts(dateObj);
         const div = document.createElement('div');
         div.className = 'event-card';
-        // هنا تم إصلاح الأرقام الغريبة (تم فصل التاريخ الهجري عن الميلادي)
+        
+        // عرض التاريخ بشكل نظيف جداً: (التاريخ الميلادي) - (التاريخ الهجري)
+        const gregStr = formatFullGregorian(dateObj);
+        const hijriStr = `${parts.day} / ${parts.month} / ${parts.year} هـ`;
+        
         div.innerHTML = `
           <div class="event-icon">${icon}</div>
           <div class="event-info">
             <div class="event-name">${name}</div>
-            <div class="event-date">${parts.day} ${formatGregorian(dateObj)} (${parts.year} هـ)</div>
+            <div class="event-date">${gregStr} م &nbsp;|&nbsp; ${hijriStr}</div>
           </div>
         `;
         eventsList.appendChild(div);
