@@ -70,7 +70,6 @@
     padding-top: 80px;
   }
 
-  /* --- زر الوضع الليلي --- */
   .theme-toggle {
     position: fixed;
     top: 20px;
@@ -121,7 +120,6 @@
   .header h1 { color: var(--header-text); font-size: clamp(1.3rem, 4vw, 1.8rem); font-weight: 700; }
   .header p { color: var(--header-sub); font-size: clamp(0.75rem, 2.5vw, 0.9rem); margin-top: 6px; font-weight: 600; }
 
-  /* --- لوحة الوقت والتاريخ وأوقات الصلاة --- */
   .info-panel {
     background: var(--prayer-bg);
     border-bottom: 2px solid var(--container-border);
@@ -161,13 +159,13 @@
 
   .prayer-grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr); /* جعلها عمودين دائماً على الموبايل */
+    grid-template-columns: repeat(2, 1fr);
     gap: 10px;
     margin-top: 10px;
   }
 
   @media (min-width: 600px) {
-    .prayer-grid { grid-template-columns: repeat(3, 1fr); } /* 3 أعمدة للشاشات الكبيرة */
+    .prayer-grid { grid-template-columns: repeat(3, 1fr); }
   }
 
   .prayer-item {
@@ -189,7 +187,6 @@
     font-family: 'Segoe UI', Tahoma, sans-serif;
   }
 
-  /* --- الجداول --- */
   .section-title {
     text-align: center;
     padding: 15px;
@@ -280,14 +277,12 @@
       <p>الهجري • الميلادي • أوقات الصلاة</p>
     </div>
 
-    <!-- لوحة الوقت والتاريخ وأوقات الصلاة -->
     <div class="info-panel">
       <div class="live-clock" id="liveClock">--:--:--</div>
       
-      <!-- تم فصل التاريخ الميلادي عن الهجري برمجياً -->
-      <div class="current-dates">
-        <div id="gregorianDate">جاري تحميل التاريخ...</div>
-        <span id="hijriDate"></span>
+      <!-- هنا سيتم حقن التاريخ برمجياً بدون تدخل المتصفح -->
+      <div class="current-dates" id="dateContainer">
+        جاري تحميل التاريخ...
       </div>
       
       <div class="location-text" id="locationText" style="display: none;">جاري تحديد المدينة...</div>
@@ -353,25 +348,36 @@
       }
     });
 
-    // --- 2. الساعة والتاريخ (تم إصلاح التكرار) ---
+    // --- 2. الساعة والتاريخ (طريقة البناء اليدوي لمنع التكرار) ---
     function updateDateTime() {
       const now = new Date();
       
       // الوقت
       const timeOptions = { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true };
-      document.getElementById('liveClock').textContent = now.toLocaleTimeString('ar-SA', timeOptions);
+      document.getElementById('liveClock').textContent = now.toLocaleTimeString('en-GB', timeOptions);
 
-      // التاريخ الميلادي
-      const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-      document.getElementById('gregorianDate').textContent = now.toLocaleDateString('ar-SA', dateOptions);
+      // استخراج أجزاء التاريخ الميلادي يدوياً
+      const daysAr = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+      const monthsAr = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
       
-      // التاريخ الهجري (بدون كلمة هـ المكررة)
-      const hijriOptions = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
-      const hijriDate = now.toLocaleDateString('ar-SA-u-ca-islamic-umalqura', hijriOptions);
+      const dayName = daysAr[now.getDay()];
+      const dayNum = now.getDate();
+      const monthName = monthsAr[now.getMonth()];
+      const year = now.getFullYear();
       
-      // إزالة "هـ" من نهاية التاريخ الهجري وإضافتها مرة واحدة بشكل أنيق
-      const cleanHijri = hijriDate.replace(' هـ', '') + ' هـ';
-      document.getElementById('hijriDate').textContent = cleanHijri;
+      const gregDateStr = `${dayName}، ${dayNum} ${monthName} ${year} م`;
+
+      // استخراج التاريخ الهجري
+      const hijriOptions = { day: 'numeric', month: 'long', year: 'numeric' };
+      const hijriStr = now.toLocaleDateString('ar-SA-u-ca-islamic-umalqura', hijriOptions);
+      
+      // إزالة أي إضافات من المتصفح وبناء النص النهائي
+      const cleanHijri = hijriStr.replace('هـ', '').trim(); // إزالة "هـ" لو موجودة
+      
+      document.getElementById('dateContainer').innerHTML = `
+        <div>${gregDateStr}</div>
+        <span>${cleanHijri} هـ</span>
+      `;
     }
     updateDateTime();
     setInterval(updateDateTime, 1000);
@@ -412,7 +418,6 @@
           if (data.code === 200) {
             const timings = data.data.timings;
             
-            // ترجمة اسم المدينة الشهير إلى العربية
             let city = data.data.meta.timezone.split('/')[1].replace('_', ' ');
             if (city.toLowerCase() === 'istanbul') city = 'إسطنبول';
             
@@ -429,7 +434,6 @@
         });
     }
 
-    // محاولة الحصول على الموقع
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         (position) => {
@@ -438,7 +442,7 @@
         (error) => {
           locationText.style.display = 'inline-block';
           locationText.textContent = '📍 لم يتم السماح بالوصول للموقع (إسطنبول افتراضياً)';
-          fetchPrayerTimes(41.0082, 28.9784); // إحداثيات إسطنبول
+          fetchPrayerTimes(41.0082, 28.9784);
         }
       );
     } else {
