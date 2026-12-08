@@ -404,7 +404,7 @@
       <div class="month-card"><div class="number">12</div><div class="month-name">ذو الحجة <small>Dhu al-Hijjah</small></div></div>
     </div>
 
-    <div class="footer">تصميم متجاوب — أوقات صلاة دقيقة (Diyanet)</div>
+    <div class="footer">تصميم متجاوب — أوقات صلاة دقيقة</div>
   </div>
 
   <script>
@@ -505,12 +505,12 @@
       });
     }
 
-    // محاولة جلب الإحداثيات بدقة عالية
     function fetchPrayerTimes(lat, lon) {
       const date = new Date();
       const formattedDate = `${String(date.getDate()).padStart(2, '0')}-${String(date.getMonth() + 1).padStart(2, '0')}-${date.getFullYear()}`;
       
-      const url = `https://api.aladhan.com/v1/timings/${formattedDate}?latitude=${lat}&longitude=${lon}&method=13&school=1`;
+      // تم التعديل لسوريا: Method 3 (رابطة العالم الإسلامي) و school=0 (المذهب الشافعي)
+      const url = `https://api.aladhan.com/v1/timings/${formattedDate}?latitude=${lat}&longitude=${lon}&method=3&school=0`;
       
       fetch(url)
         .then(response => response.json())
@@ -522,14 +522,16 @@
             const tomorrow = new Date();
             tomorrow.setDate(tomorrow.getDate() + 1);
             const tomorrowDate = `${String(tomorrow.getDate()).padStart(2, '0')}-${String(tomorrow.getMonth() + 1).padStart(2, '0')}-${tomorrow.getFullYear()}`;
-            fetch(`https://api.aladhan.com/v1/timings/${tomorrowDate}?latitude=${lat}&longitude=${lon}&method=13&school=1`)
-              .then(res => res.json()).then(tData => {
-                 if(tData.code === 200) tomorrowFajrTime = tData.data.timings.Fajr;
-              });
+            const urlTomorrow = `https://api.aladhan.com/v1/timings/${tomorrowDate}?latitude=${lat}&longitude=${lon}&method=3&school=0`;
+            
+            fetch(urlTomorrow).then(res => res.json()).then(tData => {
+               if(tData.code === 200) tomorrowFajrTime = tData.data.timings.Fajr;
+            });
 
-            // استخراج اسم المدينة من الـ API
             let city = data.data.meta.timezone.split('/')[1].replace(/_/g, ' ');
             if (city.toLowerCase() === 'istanbul') city = 'إسطنبول';
+            else if (city.toLowerCase() === 'damascus') city = 'دمشق';
+            else if (city.toLowerCase() === 'aleppo') city = 'حلب';
             
             locationText.style.display = 'inline-block';
             locationText.textContent = `📍 أوقات الصلاة لمدينة: ${city}`;
@@ -542,7 +544,7 @@
         });
     }
 
-    // طلب الموقع من المتصفح بإعدادات دقيقة
+    // طلب الموقع
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         (position) => {
@@ -551,15 +553,15 @@
         (error) => {
           console.warn("Location error:", error.message);
           locationText.style.display = 'inline-block';
-          locationText.textContent = '📍 تم رفض الوصول للموقع (يتم استخدام إسطنبول افتراضياً)';
-          fetchPrayerTimes(41.0082, 28.9784);
+          locationText.textContent = '📍 تم رفض الوصول للموقع (يتم استخدام حلب افتراضياً)';
+          fetchPrayerTimes(36.2021, 37.1343); // إحداثيات حلب
         },
-        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 } // تحسين دقة تحديد الموقع
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
       );
     } else {
       locationText.style.display = 'inline-block';
-      locationText.textContent = '📍 متصفحك لا يدعم تحديد الموقع';
-      fetchPrayerTimes(41.0082, 28.9784);
+      locationText.textContent = '📍 متصفحك لا يدعم تحديد الموقع (يتم استخدام حلب افتراضياً)';
+      fetchPrayerTimes(36.2021, 37.1343);
     }
 
     // --- 4. العد التنازلي ---
