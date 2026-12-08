@@ -347,7 +347,6 @@
     border-top: 2px solid var(--container-border);
   }
 
-  /* --- تصميم النافذة المنبثقة (Toast Notification) --- */
   .toast-notification {
     position: fixed;
     top: 20px;
@@ -379,10 +378,9 @@
 </head>
 <body>
 
-  <!-- النافذة المنبثقة -->
   <div class="toast-notification" id="updateToast">
     <span>🎉</span>
-    <span>تم تحديث التطبيق بنجاح إلى أحدث إصدار!</span>
+    <span>تم تحديث التطبيق ليدعم جميع المدن تلقائياً!</span>
   </div>
 
   <button class="theme-toggle" id="themeToggle" aria-label="تبديل الوضع الليلي">🌙</button>
@@ -418,11 +416,9 @@
       </div>
     </div>
 
-    <!-- قسم المناسبات الدينية -->
     <div class="section-title">المناسبات الدينية</div>
     <div class="events-list" id="eventsList"></div>
 
-    <!-- الجدول الهجري -->
     <div class="section-title">الأشهر الهجرية</div>
     <div class="months">
       <div class="month-card"><div class="number">1</div><div class="month-name">محرّم <small>Muharram</small></div></div>
@@ -443,7 +439,6 @@
   </div>
 
   <script>
-    // --- 0. إظهار رسالة التحديث مرة واحدة لكل جلسة ---
     window.addEventListener('load', () => {
       if (!sessionStorage.getItem('updateToastShown')) {
         const toast = document.getElementById('updateToast');
@@ -453,7 +448,6 @@
       }
     });
 
-    // --- 1. تبديل الوضع الليلي ---
     const themeToggle = document.getElementById('themeToggle');
     const body = document.body;
     if (localStorage.getItem('theme') === 'dark') {
@@ -498,7 +492,6 @@
       return `${dateObj.getDate()} ${monthsAr[dateObj.getMonth()]} ${dateObj.getFullYear()}`;
     }
 
-    // --- 2. الساعة والتاريخ ---
     function updateDateTime() {
       const now = new Date();
       const timeOptions = { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true };
@@ -526,7 +519,6 @@
     updateDateTime();
     setInterval(updateDateTime, 1000);
 
-    // --- 3. جلب أوقات الصلاة (معدل لجلب اسم المدينة الحقيقي) ---
     const prayerGrid = document.getElementById('prayerGrid');
     const locationText = document.getElementById('locationText');
     
@@ -550,53 +542,70 @@
       });
     }
 
-    // محاولة جلب الإحداثيات بدقة عالية
+    // دالة لجلب الوقت بناءً على الموقع مع تحديد طريقة الحساب تلقائياً
     function fetchPrayerTimes(lat, lon) {
       const date = new Date();
       const formattedDate = `${String(date.getDate()).padStart(2, '0')}-${String(date.getMonth() + 1).padStart(2, '0')}-${date.getFullYear()}`;
       
-      // إضافة &iso8601=true وإرجاع اسم المدينة بالعربية باستخدام &language=ar
-      const url = `https://api.aladhan.com/v1/timings/${formattedDate}?latitude=${lat}&longitude=${lon}&method=3&school=0&iso8601=true`;
-      
-      fetch(url)
-        .then(response => response.json())
-        .then(data => {
-          if (data.code === 200) {
-            todayPrayerTimes = data.data.timings;
-            
-            // جلب فجر الغد
-            const tomorrow = new Date();
-            tomorrow.setDate(tomorrow.getDate() + 1);
-            const tomorrowDate = `${String(tomorrow.getDate()).padStart(2, '0')}-${String(tomorrow.getMonth() + 1).padStart(2, '0')}-${tomorrow.getFullYear()}`;
-            fetch(`https://api.aladhan.com/v1/timings/${tomorrowDate}?latitude=${lat}&longitude=${lon}&method=3&school=0`)
-              .then(res => res.json()).then(tData => {
-                 if(tData.code === 200) tomorrowFajrTime = tData.data.timings.Fajr;
-              });
-
-            // استخراج اسم المدينة الحقيقي من الـ API
-            let city = data.data.meta.city;
-            
-            // إذا كان الـ API لا يرجع اسم المدينة (نادراً)، نستخدم المنطقة الزمنية
-            if (!city) {
-              city = data.data.meta.timezone.split('/')[1].replace(/_/g, ' ');
-            }
-            
-            if (city.toLowerCase() === 'istanbul') city = 'إسطنبول';
-            else if (city.toLowerCase() === 'damascus') city = 'دمشق';
-            else if (city.toLowerCase() === 'aleppo') city = 'حلب';
-            
-            locationText.style.display = 'inline-block';
-            locationText.textContent = `📍 أوقات الصلاة لمدينة: ${city}`;
-            displayPrayerTimes(todayPrayerTimes);
+      // 1. استخدام Reverse Geocoding لمعرفة الدولة
+      fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&accept-language=ar`)
+        .then(res => res.json())
+        .then(locationData => {
+          const countryCode = locationData.address.country_code;
+          let city = locationData.address.city || locationData.address.town || locationData.address.state || "موقعك الحالي";
+          
+          // 2. تحديد طريقة الحساب بناءً على الدولة
+          let method = 3;   // الافتراضي: رابطة العالم الإسلامي
+          let school = 0;   // الافتراضي: المذهب الشافعي
+          
+          if (countryCode === 'tr') {
+            method = 13;    // تركيا: رئاسة الشؤون الدينية
+            school = 1;     // تركيا: المذهب الحنفي
           }
+
+          // 3. جلب أوقات الصلاة بناءً على الإعدادات
+          const url = `https://api.aladhan.com/v1/timings/${formattedDate}?latitude=${lat}&longitude=${lon}&method=${method}&school=${school}`;
+          
+          return fetch(url).then(res => res.json()).then(data => {
+            if (data.code === 200) {
+              todayPrayerTimes = data.data.timings;
+              
+              // جلب فجر الغد
+              const tomorrow = new Date();
+              tomorrow.setDate(tomorrow.getDate() + 1);
+              const tomorrowDate = `${String(tomorrow.getDate()).padStart(2, '0')}-${String(tomorrow.getMonth() + 1).padStart(2, '0')}-${tomorrow.getFullYear()}`;
+              fetch(`https://api.aladhan.com/v1/timings/${tomorrowDate}?latitude=${lat}&longitude=${lon}&method=${method}&school=${school}`)
+                .then(res => res.json()).then(tData => {
+                   if(tData.code === 200) tomorrowFajrTime = tData.data.timings.Fajr;
+                });
+
+              // تعريب اسم المدينة إن وُجد
+              if (city.toLowerCase() === 'istanbul') city = 'إسطنبول';
+              else if (city.toLowerCase() === 'damascus') city = 'دمشق';
+              else if (city.toLowerCase() === 'aleppo') city = 'حلب';
+              else if (city.toLowerCase() === 'ankara') city = 'أنقرة';
+              
+              locationText.style.display = 'inline-block';
+              locationText.textContent = `📍 أوقات الصلاة لمدينة: ${city}`;
+              displayPrayerTimes(todayPrayerTimes);
+            }
+          });
         })
         .catch(err => {
-          console.warn("API failed.", err);
-          prayerGrid.innerHTML = '<div class="prayer-item" style="grid-column: 1/-1; color: red;">تعذر جلب أوقات الصلاة. تأكد من اتصالك بالإنترنت.</div>';
+          console.warn("Error fetching data:", err);
+          // في حال فشل الاتصال بـ Nominatim، نستخدم طريقة افتراضية
+          const url = `https://api.aladhan.com/v1/timings/${formattedDate}?latitude=${lat}&longitude=${lon}&method=3&school=0`;
+          fetch(url).then(res => res.json()).then(data => {
+             if(data.code === 200) {
+               todayPrayerTimes = data.data.timings;
+               locationText.style.display = 'inline-block';
+               locationText.textContent = `📍 أوقات الصلاة لموقعك الحالي`;
+               displayPrayerTimes(todayPrayerTimes);
+             }
+          });
         });
     }
 
-    // طلب الموقع
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         (position) => {
@@ -605,18 +614,18 @@
         (error) => {
           console.warn("Location error:", error.message);
           locationText.style.display = 'inline-block';
-          locationText.textContent = '📍 تم رفض الوصول للموقع (يتم استخدام حلب افتراضياً)';
-          fetchPrayerTimes(36.2021, 37.1343); 
+          locationText.textContent = '📍 تم رفض الوصول للموقع (يتم استخدام إسطنبول افتراضياً)';
+          // إذا رفض الموقع، نستخدم إسطنبول كافتراضي
+          fetchPrayerTimes(41.0082, 28.9784);
         },
         { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
       );
     } else {
       locationText.style.display = 'inline-block';
-      locationText.textContent = '📍 متصفحك لا يدعم تحديد الموقع (يتم استخدام حلب افتراضياً)';
-      fetchPrayerTimes(36.2021, 37.1343);
+      locationText.textContent = '📍 متصفحك لا يدعم تحديد الموقع (يتم استخدام إسطنبول افتراضياً)';
+      fetchPrayerTimes(41.0082, 28.9784);
     }
 
-    // --- 4. العد التنازلي ---
     function updateCountdowns() {
       const now = new Date();
 
@@ -658,7 +667,6 @@
         }
       }
 
-      // عداد رمضان
       const ramadanCountdownEl = document.getElementById('ramadanCountdown');
       const ramadanBoxEl = document.getElementById('ramadanCountdownBox');
       
@@ -693,7 +701,6 @@
     }
     setInterval(updateCountdowns, 1000);
 
-    // --- 5. توليد المناسبات الدينية ---
     function generateEvents() {
       const now = new Date();
       
