@@ -31,8 +31,6 @@
     --prayer-item-bg: #ffffff;
     --countdown-bg: #6b3410;
     --countdown-text: #f5e9d0;
-    --highlight-bg: #d4af37;
-    --highlight-text: #3b2412;
   }
 
   /* --- المتغيرات (الوضع الليلي) --- */
@@ -61,8 +59,6 @@
     --prayer-item-bg: #362517;
     --countdown-bg: #d4af37;
     --countdown-text: #1a1410;
-    --highlight-bg: #d4af37;
-    --highlight-text: #1a1410;
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; transition: background-color 0.3s, color 0.3s, border-color 0.3s; }
@@ -234,46 +230,6 @@
     border-top: 2px solid var(--border-color);
   }
 
-  .ramadan-grid {
-    padding: 20px;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
-    gap: 10px;
-    background: var(--bg-container);
-  }
-
-  .ramadan-day {
-    background: var(--bg-card);
-    border-radius: 12px;
-    padding: 10px;
-    text-align: center;
-    border: 1.5px solid var(--border-color);
-    box-shadow: var(--shadow-card);
-  }
-
-  .ramadan-day .day-num {
-    font-size: 1.5rem;
-    font-weight: bold;
-    color: var(--text-latin);
-    margin-bottom: 5px;
-  }
-
-  .ramadan-day .day-date {
-    font-size: 0.8rem;
-    color: var(--text-main);
-    font-family: 'Segoe UI', Tahoma, sans-serif;
-  }
-
-  .ramadan-day.today {
-    background: var(--highlight-bg);
-    border-color: var(--countdown-bg);
-  }
-  .ramadan-day.today .day-num,
-  .ramadan-day.today .day-date {
-    color: var(--highlight-text);
-    font-weight: bold;
-  }
-
   .events-list {
     padding: 20px;
     display: flex;
@@ -399,7 +355,7 @@
   <div class="container">
     <div class="header">
       <h1>التقويم الشامل</h1>
-      <p>الهجري • الميلادي • أوقات الصلاة</p>
+      <p>الهجري • أوقات الصلاة • المناسبات</p>
     </div>
 
     <div class="countdown-panel">
@@ -431,11 +387,6 @@
     <div class="section-title">المناسبات الدينية</div>
     <div class="events-list" id="eventsList"></div>
 
-    <!-- قسم التقويم الرمضاني -->
-    <div class="section-title">التقويم الرمضاني</div>
-    <div style="text-align: center; padding: 10px; font-size: 0.9rem; color: var(--text-main);" id="ramadanYearTitle"></div>
-    <div class="ramadan-grid" id="ramadanGrid"></div>
-
     <!-- الجدول الهجري -->
     <div class="section-title">الأشهر الهجرية</div>
     <div class="months">
@@ -451,23 +402,6 @@
       <div class="month-card"><div class="number">10</div><div class="month-name">شوّال <small>Shawwal</small></div></div>
       <div class="month-card"><div class="number">11</div><div class="month-name">ذو القعدة <small>Dhu al-Qi'dah</small></div></div>
       <div class="month-card"><div class="number">12</div><div class="month-name">ذو الحجة <small>Dhu al-Hijjah</small></div></div>
-    </div>
-
-    <!-- الجدول الميلادي -->
-    <div class="section-title">الأشهر الميلادية</div>
-    <div class="months">
-      <div class="month-card"><div class="number">1</div><div class="month-name">يناير <small>January</small></div></div>
-      <div class="month-card"><div class="number">2</div><div class="month-name">فبراير <small>February</small></div></div>
-      <div class="month-card"><div class="number">3</div><div class="month-name">مارس <small>March</small></div></div>
-      <div class="month-card"><div class="number">4</div><div class="month-name">أبريل <small>April</small></div></div>
-      <div class="month-card"><div class="number">5</div><div class="month-name">مايو <small>May</small></div></div>
-      <div class="month-card"><div class="number">6</div><div class="month-name">يونيو <small>June</small></div></div>
-      <div class="month-card"><div class="number">7</div><div class="month-name">يوليو <small>July</small></div></div>
-      <div class="month-card"><div class="number">8</div><div class="month-name">أغسطس <small>August</small></div></div>
-      <div class="month-card"><div class="number">9</div><div class="month-name">سبتمبر <small>September</small></div></div>
-      <div class="month-card"><div class="number">10</div><div class="month-name">أكتوبر <small>October</small></div></div>
-      <div class="month-card"><div class="number">11</div><div class="month-name">نوفمبر <small>November</small></div></div>
-      <div class="month-card"><div class="number">12</div><div class="month-name">ديسمبر <small>December</small></div></div>
     </div>
 
     <div class="footer">تصميم متجاوب — أوقات صلاة دقيقة (Diyanet)</div>
@@ -495,7 +429,6 @@
     let todayPrayerTimes = null;
     let tomorrowFajrTime = null;
 
-    // دالة مساعدة لتحويل التاريخ الهجري إلى أجزاء
     function getHijriDateParts(date) {
       const formatter = new Intl.DateTimeFormat('en-US-u-ca-islamic-umalqura', { day: 'numeric', month: 'numeric', year: 'numeric' });
       const parts = formatter.formatToParts(date);
@@ -506,13 +439,15 @@
       };
     }
 
-    // دالة لتحويل التاريخ الميلادي إلى نص (يوم شهر)
-    function formatGregorian(dateObj) {
-      const monthsAr = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
-      return `${dateObj.getDate()} ${monthsAr[dateObj.getMonth()]}`;
+    function getHijriMonthName(monthNum) {
+      const hijriMonths = [
+        'محرّم', 'صفر', 'ربيع الأول', 'ربيع الآخر', 
+        'جمادى الأولى', 'جمادى الآخرة', 'رجب', 'شعبان', 
+        'رمضان', 'شوّال', 'ذو القعدة', 'ذو الحجة'
+      ];
+      return hijriMonths[monthNum - 1];
     }
 
-    // دالة لتحويل التاريخ الميلادي بالكامل (يوم شهر سنة)
     function formatFullGregorian(dateObj) {
       const monthsAr = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
       return `${dateObj.getDate()} ${monthsAr[dateObj.getMonth()]} ${dateObj.getFullYear()}`;
@@ -521,7 +456,6 @@
     // --- 2. الساعة والتاريخ ---
     function updateDateTime() {
       const now = new Date();
-      
       const timeOptions = { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true };
       document.getElementById('liveClock').textContent = now.toLocaleTimeString('en-GB', timeOptions);
 
@@ -571,6 +505,7 @@
       });
     }
 
+    // محاولة جلب الإحداثيات بدقة عالية
     function fetchPrayerTimes(lat, lon) {
       const date = new Date();
       const formattedDate = `${String(date.getDate()).padStart(2, '0')}-${String(date.getMonth() + 1).padStart(2, '0')}-${date.getFullYear()}`;
@@ -583,45 +518,47 @@
           if (data.code === 200) {
             todayPrayerTimes = data.data.timings;
             
+            // جلب فجر الغد
             const tomorrow = new Date();
             tomorrow.setDate(tomorrow.getDate() + 1);
             const tomorrowDate = `${String(tomorrow.getDate()).padStart(2, '0')}-${String(tomorrow.getMonth() + 1).padStart(2, '0')}-${tomorrow.getFullYear()}`;
-            const urlTomorrow = `https://api.aladhan.com/v1/timings/${tomorrowDate}?latitude=${lat}&longitude=${lon}&method=13&school=1`;
-            
-            fetch(urlTomorrow).then(res => res.json()).then(tData => {
-               if(tData.code === 200) tomorrowFajrTime = tData.data.timings.Fajr;
-            });
+            fetch(`https://api.aladhan.com/v1/timings/${tomorrowDate}?latitude=${lat}&longitude=${lon}&method=13&school=1`)
+              .then(res => res.json()).then(tData => {
+                 if(tData.code === 200) tomorrowFajrTime = tData.data.timings.Fajr;
+              });
 
-            let city = data.data.meta.timezone.split('/')[1].replace('_', ' ');
+            // استخراج اسم المدينة من الـ API
+            let city = data.data.meta.timezone.split('/')[1].replace(/_/g, ' ');
             if (city.toLowerCase() === 'istanbul') city = 'إسطنبول';
             
             locationText.style.display = 'inline-block';
             locationText.textContent = `📍 أوقات الصلاة لمدينة: ${city}`;
             displayPrayerTimes(todayPrayerTimes);
-          } else {
-            throw new Error("API Error");
           }
         })
         .catch(err => {
           console.warn("API failed.", err);
-          prayerGrid.innerHTML = '<div class="prayer-item" style="grid-column: 1/-1; color: red;">تعذر جلب أوقات الصلاة.</div>';
+          prayerGrid.innerHTML = '<div class="prayer-item" style="grid-column: 1/-1; color: red;">تعذر جلب أوقات الصلاة. تأكد من اتصالك بالإنترنت.</div>';
         });
     }
 
+    // طلب الموقع من المتصفح بإعدادات دقيقة
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         (position) => {
           fetchPrayerTimes(position.coords.latitude, position.coords.longitude);
         },
         (error) => {
+          console.warn("Location error:", error.message);
           locationText.style.display = 'inline-block';
-          locationText.textContent = '📍 لم يتم السماح بالوصول للموقع (إسطنبول افتراضياً)';
+          locationText.textContent = '📍 تم رفض الوصول للموقع (يتم استخدام إسطنبول افتراضياً)';
           fetchPrayerTimes(41.0082, 28.9784);
-        }
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 } // تحسين دقة تحديد الموقع
       );
     } else {
       locationText.style.display = 'inline-block';
-      locationText.textContent = '📍 المتصفح لا يدعم تحديد الموقع (إسطنبول افتراضياً)';
+      locationText.textContent = '📍 متصفحك لا يدعم تحديد الموقع';
       fetchPrayerTimes(41.0082, 28.9784);
     }
 
@@ -629,7 +566,6 @@
     function updateCountdowns() {
       const now = new Date();
 
-      // عداد الصلاة
       if (todayPrayerTimes) {
         const prayerOrder = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
         const prayerNamesAr = { 'Fajr': 'الفجر', 'Dhuhr': 'الظهر', 'Asr': 'العصر', 'Maghrib': 'المغرب', 'Isha': 'العشاء' };
@@ -703,8 +639,8 @@
     }
     setInterval(updateCountdowns, 1000);
 
-    // --- 5. توليد جدول رمضان والمناسبات ---
-    function generateRamadanAndEvents() {
+    // --- 5. توليد المناسبات الدينية ---
+    function generateEvents() {
       const now = new Date();
       
       let ramadanStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -714,28 +650,6 @@
           break;
         }
         ramadanStart.setDate(ramadanStart.getDate() + 1);
-      }
-
-      const targetHijriYear = getHijriDateParts(ramadanStart).year;
-      document.getElementById('ramadanYearTitle').textContent = `رمضان ${targetHijriYear} هـ`;
-
-      const ramadanGrid = document.getElementById('ramadanGrid');
-      ramadanGrid.innerHTML = '';
-      const todayStr = now.toDateString();
-
-      for (let i = 0; i < 30; i++) {
-        const d = new Date(ramadanStart);
-        d.setDate(d.getDate() + i);
-        
-        const div = document.createElement('div');
-        div.className = 'ramadan-day';
-        if (d.toDateString() === todayStr) div.classList.add('today');
-        
-        div.innerHTML = `
-          <div class="day-num">${i + 1}</div>
-          <div class="day-date">${formatGregorian(d)}</div>
-        `;
-        ramadanGrid.appendChild(div);
       }
 
       const eventsList = document.getElementById('eventsList');
@@ -764,10 +678,7 @@
         const div = document.createElement('div');
         div.className = 'event-card';
         
-        // عرض التاريخ بشكل نظيف جداً ومنظم
         const gregStr = formatFullGregorian(dateObj);
-        
-        // استخدام فواصل عربية لضمان الترتيب الصحيح على الموبايل
         const hijriStr = `${parts.day} ${getHijriMonthName(parts.month)} ${parts.year} هـ`;
         
         div.innerHTML = `
@@ -778,16 +689,6 @@
           </div>
         `;
         eventsList.appendChild(div);
-      }
-      
-      // دالة مساعدة لاسم الشهر الهجري
-      function getHijriMonthName(monthNum) {
-        const hijriMonths = [
-          'محرّم', 'صفر', 'ربيع الأول', 'ربيع الآخر', 
-          'جمادى الأولى', 'جمادى الآخرة', 'رجب', 'شعبان', 
-          'رمضان', 'شوّال', 'ذو القعدة', 'ذو الحجة'
-        ];
-        return hijriMonths[monthNum - 1];
       }
 
       const events = [
@@ -803,7 +704,7 @@
       events.forEach(ev => addEvent(ev.name, ev.date, ev.icon));
     }
 
-    generateRamadanAndEvents();
+    generateEvents();
   </script>
 </body>
 </html>
