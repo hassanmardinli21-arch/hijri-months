@@ -346,9 +346,44 @@
     font-weight: 600;
     border-top: 2px solid var(--container-border);
   }
+
+  /* --- تصميم النافذة المنبثقة (Toast Notification) --- */
+  .toast-notification {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-150%);
+    background: var(--countdown-bg);
+    color: var(--countdown-text);
+    padding: 15px 25px;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    border: 2px solid var(--container-border);
+    font-weight: bold;
+    font-size: 1rem;
+    z-index: 1000;
+    transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55), opacity 0.5s ease;
+    opacity: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-align: center;
+    pointer-events: none;
+  }
+
+  .toast-notification.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+  }
 </style>
 </head>
 <body>
+
+  <!-- النافذة المنبثقة -->
+  <div class="toast-notification" id="updateToast">
+    <span>🎉</span>
+    <span>تم تحديث التطبيق بنجاح إلى أحدث إصدار!</span>
+  </div>
 
   <button class="theme-toggle" id="themeToggle" aria-label="تبديل الوضع الليلي">🌙</button>
 
@@ -408,6 +443,27 @@
   </div>
 
   <script>
+    // --- 0. إظهار رسالة التحديث مرة واحدة لكل جلسة ---
+    window.addEventListener('load', () => {
+      // التحقق مما إذا كانت الرسالة قد ظهرت في هذه الجلسة
+      if (!sessionStorage.getItem('updateToastShown')) {
+        const toast = document.getElementById('updateToast');
+        
+        // إظهار الرسالة بعد نصف ثانية من تحميل الصفحة
+        setTimeout(() => {
+          toast.classList.add('show');
+        }, 500);
+
+        // إخفاء الرسالة تلقائياً بعد 4 ثواني
+        setTimeout(() => {
+          toast.classList.remove('show');
+        }, 4500);
+
+        // تسجيل أنه تم إظهار الرسالة في هذه الجلسة
+        sessionStorage.setItem('updateToastShown', 'true');
+      }
+    });
+
     // --- 1. تبديل الوضع الليلي ---
     const themeToggle = document.getElementById('themeToggle');
     const body = document.body;
@@ -509,7 +565,6 @@
       const date = new Date();
       const formattedDate = `${String(date.getDate()).padStart(2, '0')}-${String(date.getMonth() + 1).padStart(2, '0')}-${date.getFullYear()}`;
       
-      // تم التعديل لسوريا: Method 3 (رابطة العالم الإسلامي) و school=0 (المذهب الشافعي)
       const url = `https://api.aladhan.com/v1/timings/${formattedDate}?latitude=${lat}&longitude=${lon}&method=3&school=0`;
       
       fetch(url)
@@ -518,7 +573,6 @@
           if (data.code === 200) {
             todayPrayerTimes = data.data.timings;
             
-            // جلب فجر الغد
             const tomorrow = new Date();
             tomorrow.setDate(tomorrow.getDate() + 1);
             const tomorrowDate = `${String(tomorrow.getDate()).padStart(2, '0')}-${String(tomorrow.getMonth() + 1).padStart(2, '0')}-${tomorrow.getFullYear()}`;
@@ -544,7 +598,6 @@
         });
     }
 
-    // طلب الموقع
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         (position) => {
@@ -554,7 +607,7 @@
           console.warn("Location error:", error.message);
           locationText.style.display = 'inline-block';
           locationText.textContent = '📍 تم رفض الوصول للموقع (يتم استخدام حلب افتراضياً)';
-          fetchPrayerTimes(36.2021, 37.1343); // إحداثيات حلب
+          fetchPrayerTimes(36.2021, 37.1343); 
         },
         { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
       );
