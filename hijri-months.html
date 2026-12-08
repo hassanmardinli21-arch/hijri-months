@@ -662,12 +662,16 @@
         console.warn('تعذر تحديد اسم المدينة:', error);
       }
 
-      // في جميع المدن التركية نستخدم طريقة رئاسة الشؤون الدينية التركية Diyanet
-      const coordinatesInsideTurkey = lat >= 35.8 && lat <= 42.2 && lon >= 25.6 && lon <= 44.8;
-      if (countryCode === 'tr' || coordinatesInsideTurkey) {
+      // اختيار طريقة الحساب حسب رمز الدولة الذي يعيده Nominatim فقط.
+      // لا نستخدم مستطيلاً جغرافياً تقريبياً؛ لأنه كان يشمل شمال سوريا
+      // وقد يصنف حلب خطأً على أنها تركيا.
+      if (countryCode === 'tr') {
         method = 13; // طريقة رئاسة الشؤون الدينية التركية Diyanet
-        school = 0;  // الحساب القياسي للعصر؛ school=1 كان يؤخر العصر إلى وقت خاطئ
+        school = 0;  // الحساب القياسي للعصر كما في الإصلاح السابق
         cityName = cityName === 'موقعك الحالي' ? 'تركيا' : cityName;
+      } else {
+        method = 3;  // رابطة العالم الإسلامي MWL، ومنها جميع المدن السورية
+        school = 0;
       }
 
       try {
@@ -699,9 +703,11 @@
         }
 
         locationText.style.display = 'inline-block';
-        const sourceLabel = countryCode === 'tr'
+        const sourceLabel = method === 13
           ? 'وفق طريقة Diyanet التركية'
-          : (approximate ? 'تحديد تقريبي عبر الإنترنت' : 'وفق إحداثيات موقعك');
+          : (countryCode === 'sy'
+              ? 'وفق طريقة رابطة العالم الإسلامي MWL'
+              : (approximate ? 'تحديد تقريبي عبر الإنترنت' : 'وفق إحداثيات موقعك'));
         locationText.textContent = `📍 ${cityName} — ${sourceLabel}`;
         displayPrayerTimes(todayPrayerTimes);
       } catch (error) {
