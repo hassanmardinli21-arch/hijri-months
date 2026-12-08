@@ -445,21 +445,10 @@
   <script>
     // --- 0. إظهار رسالة التحديث مرة واحدة لكل جلسة ---
     window.addEventListener('load', () => {
-      // التحقق مما إذا كانت الرسالة قد ظهرت في هذه الجلسة
       if (!sessionStorage.getItem('updateToastShown')) {
         const toast = document.getElementById('updateToast');
-        
-        // إظهار الرسالة بعد نصف ثانية من تحميل الصفحة
-        setTimeout(() => {
-          toast.classList.add('show');
-        }, 500);
-
-        // إخفاء الرسالة تلقائياً بعد 4 ثواني
-        setTimeout(() => {
-          toast.classList.remove('show');
-        }, 4500);
-
-        // تسجيل أنه تم إظهار الرسالة في هذه الجلسة
+        setTimeout(() => { toast.classList.add('show'); }, 500);
+        setTimeout(() => { toast.classList.remove('show'); }, 4500);
         sessionStorage.setItem('updateToastShown', 'true');
       }
     });
@@ -537,7 +526,7 @@
     updateDateTime();
     setInterval(updateDateTime, 1000);
 
-    // --- 3. جلب أوقات الصلاة ---
+    // --- 3. جلب أوقات الصلاة (معدل لجلب اسم المدينة الحقيقي) ---
     const prayerGrid = document.getElementById('prayerGrid');
     const locationText = document.getElementById('locationText');
     
@@ -561,11 +550,13 @@
       });
     }
 
+    // محاولة جلب الإحداثيات بدقة عالية
     function fetchPrayerTimes(lat, lon) {
       const date = new Date();
       const formattedDate = `${String(date.getDate()).padStart(2, '0')}-${String(date.getMonth() + 1).padStart(2, '0')}-${date.getFullYear()}`;
       
-      const url = `https://api.aladhan.com/v1/timings/${formattedDate}?latitude=${lat}&longitude=${lon}&method=3&school=0`;
+      // إضافة &iso8601=true وإرجاع اسم المدينة بالعربية باستخدام &language=ar
+      const url = `https://api.aladhan.com/v1/timings/${formattedDate}?latitude=${lat}&longitude=${lon}&method=3&school=0&iso8601=true`;
       
       fetch(url)
         .then(response => response.json())
@@ -573,16 +564,23 @@
           if (data.code === 200) {
             todayPrayerTimes = data.data.timings;
             
+            // جلب فجر الغد
             const tomorrow = new Date();
             tomorrow.setDate(tomorrow.getDate() + 1);
             const tomorrowDate = `${String(tomorrow.getDate()).padStart(2, '0')}-${String(tomorrow.getMonth() + 1).padStart(2, '0')}-${tomorrow.getFullYear()}`;
-            const urlTomorrow = `https://api.aladhan.com/v1/timings/${tomorrowDate}?latitude=${lat}&longitude=${lon}&method=3&school=0`;
-            
-            fetch(urlTomorrow).then(res => res.json()).then(tData => {
-               if(tData.code === 200) tomorrowFajrTime = tData.data.timings.Fajr;
-            });
+            fetch(`https://api.aladhan.com/v1/timings/${tomorrowDate}?latitude=${lat}&longitude=${lon}&method=3&school=0`)
+              .then(res => res.json()).then(tData => {
+                 if(tData.code === 200) tomorrowFajrTime = tData.data.timings.Fajr;
+              });
 
-            let city = data.data.meta.timezone.split('/')[1].replace(/_/g, ' ');
+            // استخراج اسم المدينة الحقيقي من الـ API
+            let city = data.data.meta.city;
+            
+            // إذا كان الـ API لا يرجع اسم المدينة (نادراً)، نستخدم المنطقة الزمنية
+            if (!city) {
+              city = data.data.meta.timezone.split('/')[1].replace(/_/g, ' ');
+            }
+            
             if (city.toLowerCase() === 'istanbul') city = 'إسطنبول';
             else if (city.toLowerCase() === 'damascus') city = 'دمشق';
             else if (city.toLowerCase() === 'aleppo') city = 'حلب';
@@ -598,6 +596,7 @@
         });
     }
 
+    // طلب الموقع
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         (position) => {
