@@ -441,7 +441,7 @@
 
   <div class="toast-notification" id="updateToast">
     <span>🎉</span>
-    <span>تم تحديث التطبيق ليدعم التوقيت التركي الرسمي!</span>
+    <span>تم تحديث التطبيق ليعمل بدقة حسب إحداثيات موقعك!</span>
   </div>
 
   <button class="theme-toggle" id="themeToggle" aria-label="تبديل الوضع الليلي">🌙</button>
@@ -509,7 +509,7 @@
           <strong>Nominatim (OpenStreetMap)</strong> لتحديد المدينة،
           و<strong>Intl.DateTimeFormat</strong> للتقويم الهجري (أم القرى).
         </p>
-        <span class="about-version">الإصدار 1.2.0</span>
+        <span class="about-version">الإصدار 1.3.0</span>
       </div>
     </div>
 
@@ -636,64 +636,74 @@
       });
     }
 
-    // دالة ذكية: تجرب مصدر تركي أولاً، ثم تلجأ إلى Aladhan API
-    function fetchPrayerTimes(lat, lon, cityName) {
-      const date = new Date();
-      const formattedDate = `${String(date.getDate()).padStart(2, '0')}-${String(date.getMonth() + 1).padStart(2, '0')}-${date.getFullYear()}`;
-      
-      // إذا كنا في تركيا (أو المدينة إسطنبول)، نجرب المصدر التركي أولاً
-      if (cityName && (cityName.toLowerCase().includes('istanbul') || cityName.includes('إسطنبول'))) {
-        // استخدام turkpidya API (بيانات Diyanet) - تجريبي
-        fetch(`https://turkpidya.com/wp-json/turkpidya-data/v1/prayer-times?city=istanbul`)
-          .then(res => res.json())
-          .then(data => {
-            if (data && data.timings) {
-              const timings = {
-                Fajr: data.timings.Fajr || data.timings.imsak,
-                Sunrise: data.timings.Sunrise || data.timings.gunes,
-                Dhuhr: data.timings.Dhuhr || data.timings.ogle,
-                Asr: data.timings.Asr || data.timings.ikindi,
-                Maghrib: data.timings.Maghrib || data.timings.aksam,
-                Isha: data.timings.Isha || data.timings.yatsi
-              };
-              todayPrayerTimes = timings;
-              locationText.style.display = 'inline-block';
-              locationText.textContent = `📍 أوقات الصلاة لمدينة: إسطنبول (Diyanet)`;
-              displayPrayerTimes(timings);
-              return;
-            }
-            throw new Error("Turkish API failed");
-          })
-          .catch(err => {
-            console.warn("Turkish API failed, falling back to Aladhan.", err);
-            fetchFromAladhan(lat, lon, cityName);
-          });
-      } else {
-        // للمدن الأخرى (حلب، إلخ) نستخدم Aladhan مباشرة
-        fetchFromAladhan(lat, lon, cityName);
-      }
-    }
-
-    function fetchFromAladhan(lat, lon, cityName) {
+    // دالة ذكية: تعتمد على إحداثيات خطوط الطول والعرض لتحديد المدينة
+    function fetchPrayerTimes(lat, lon) {
       const date = new Date();
       const formattedDate = `${String(date.getDate()).padStart(2, '0')}-${String(date.getMonth() + 1).padStart(2, '0')}-${date.getFullYear()}`;
       
       let method = 3;
       let school = 0;
-      
-      if (cityName && (cityName.toLowerCase().includes('istanbul') || cityName.includes('إسطنبول'))) {
+      let cityName = "موقعك الحالي";
+
+      // إحداثيات حلب التقريبية: 36.20, 37.13
+      // إحداثيات إسطنبول التقريبية: 41.00, 28.97
+      const distanceToAleppo = Math.sqrt(Math.pow(lat - 36.20, 2) + Math.pow(lon - 37.13, 2));
+      const distanceToIstanbul = Math.sqrt(Math.pow(lat - 41.00, 2) + Math.pow(lon - 28.97, 2));
+
+      if (distanceToAleppo < 1.0) { // إذا كان قريباً من حلب
+        cityName = 'حلب (سوريا)';
+        method = 3;
+        school = 0;
+      } else if (distanceToIstanbul < 1.0) { // إذا كان قريباً من إسطنبول
+        cityName = 'إسطنبول (تركيا)';
         method = 13;
         school = 1;
+      } else {
+        // إذا كان في مدينة أخرى، نجلب اسم المدينة من Nominatim
+        fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&accept-language=ar`)
+          .then(res => res.json())
+          .then(data => {
+             let city = data.address.city || data.address.town || data.address.state || "موقعك";
+             if (city.toLowerCase().includes('istanbul')) { city = 'إسطنبول'; method = 13; school = 1; }
+             else if (city.toLowerCase().includes('aleppo')) { city = 'حلب'; method = 3; school = 0; }
+             cityName = city;
+             
+             // جلب الأوقات بناءً على الإعدادات
+             fetch(`https://api.aladhan.com/v1/timings/${formattedDate}?latitude=${lat}&longitude=${lon}&method=${method}&school=${school}`)
+               .then(res => res.json())
+               .then(data => {
+                 if (data.code === 200) {
+                   todayPrayerTimes = data.data.timings;
+                   locationText.style.display = 'inline-block';
+                   locationText.textContent = `📍 أوقات الصلاة لمدينة: ${cityName}`;
+                   displayPrayerTimes(todayPrayerTimes);
+                 }
+               });
+          })
+          .catch(() => {
+             // في حال فشل Nominatim نستخدم الإعدادات الافتراضية
+             fetch(`https://api.aladhan.com/v1/timings/${formattedDate}?latitude=${lat}&longitude=${lon}&method=3&school=0`)
+               .then(res => res.json())
+               .then(data => {
+                 if (data.code === 200) {
+                   todayPrayerTimes = data.data.timings;
+                   locationText.style.display = 'inline-block';
+                   locationText.textContent = `📍 أوقات الصلاة لموقعك الحالي`;
+                   displayPrayerTimes(todayPrayerTimes);
+                 }
+               });
+          });
+        return;
       }
 
-      const url = `https://api.aladhan.com/v1/timings/${formattedDate}?latitude=${lat}&longitude=${lon}&method=${method}&school=${school}`;
-      
-      fetch(url)
+      // إذا كان في حلب أو إسطنبول، نجلب الأوقات مباشرة
+      fetch(`https://api.aladhan.com/v1/timings/${formattedDate}?latitude=${lat}&longitude=${lon}&method=${method}&school=${school}`)
         .then(res => res.json())
         .then(data => {
           if (data.code === 200) {
             todayPrayerTimes = data.data.timings;
             
+            // جلب فجر الغد
             const tomorrow = new Date();
             tomorrow.setDate(tomorrow.getDate() + 1);
             const tomorrowDate = `${String(tomorrow.getDate()).padStart(2, '0')}-${String(tomorrow.getMonth() + 1).padStart(2, '0')}-${tomorrow.getFullYear()}`;
@@ -702,52 +712,30 @@
                  if(tData.code === 200) tomorrowFajrTime = tData.data.timings.Fajr;
               });
 
-            let city = cityName || "موقعك الحالي";
-            if (city.toLowerCase() === 'istanbul') city = 'إسطنبول';
-            else if (city.toLowerCase() === 'damascus') city = 'دمشق';
-            else if (city.toLowerCase() === 'aleppo') city = 'حلب';
-            else if (city.toLowerCase() === 'ankara') city = 'أنقرة';
-            
             locationText.style.display = 'inline-block';
-            locationText.textContent = `📍 أوقات الصلاة لمدينة: ${city}`;
+            locationText.textContent = `📍 أوقات الصلاة لمدينة: ${cityName}`;
             displayPrayerTimes(todayPrayerTimes);
           }
-        })
-        .catch(err => {
-          console.warn("API failed.", err);
-          prayerGrid.innerHTML = '<div class="prayer-item" style="grid-column: 1/-1; color: red;">تعذر جلب أوقات الصلاة.</div>';
         });
     }
 
-    // جلب اسم المدينة أولاً
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         (position) => {
-          const lat = position.coords.latitude;
-          const lon = position.coords.longitude;
-          
-          fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&accept-language=ar`)
-            .then(res => res.json())
-            .then(locationData => {
-              let city = locationData.address.city || locationData.address.town || locationData.address.state || "موقعك الحالي";
-              fetchPrayerTimes(lat, lon, city);
-            })
-            .catch(() => {
-              fetchPrayerTimes(lat, lon, null);
-            });
+          fetchPrayerTimes(position.coords.latitude, position.coords.longitude);
         },
         (error) => {
           console.warn("Location error:", error.message);
           locationText.style.display = 'inline-block';
           locationText.textContent = '📍 تم رفض الوصول للموقع (يتم استخدام إسطنبول افتراضياً)';
-          fetchPrayerTimes(41.0082, 28.9784, 'istanbul');
+          fetchPrayerTimes(41.0082, 28.9784);
         },
         { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
       );
     } else {
       locationText.style.display = 'inline-block';
       locationText.textContent = '📍 متصفحك لا يدعم تحديد الموقع (يتم استخدام إسطنبول افتراضياً)';
-      fetchPrayerTimes(41.0082, 28.9784, 'istanbul');
+      fetchPrayerTimes(41.0082, 28.9784);
     }
 
     function updateCountdowns() {
