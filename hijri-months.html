@@ -435,6 +435,96 @@
     transform: translateX(-50%) translateY(0);
     opacity: 1;
   }
+
+  /* --- إضافات جدول حلب --- */
+  .aleppo-panel {
+    padding: 20px;
+    background: var(--bg-container);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .aleppo-countdown-box {
+    background: var(--countdown-bg);
+    color: var(--countdown-text);
+    padding: 12px 18px;
+    border-radius: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: bold;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    font-size: clamp(0.9rem, 2.8vw, 1.05rem);
+    border: 2px solid var(--container-border);
+  }
+
+  .aleppo-countdown-box span:last-child {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    font-size: clamp(1.1rem, 3.2vw, 1.3rem);
+    letter-spacing: 1.5px;
+    font-weight: 700;
+  }
+
+  .aleppo-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: var(--bg-card);
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1.5px solid var(--border-color);
+    box-shadow: var(--shadow-card);
+  }
+
+  .aleppo-table thead th {
+    background: var(--header-bg);
+    color: var(--header-text);
+    padding: 12px 10px;
+    font-size: clamp(0.85rem, 2.5vw, 1rem);
+    font-weight: 700;
+    border-bottom: 2px solid var(--container-border);
+  }
+
+  .aleppo-table tbody td {
+    padding: 11px 10px;
+    text-align: center;
+    font-size: clamp(0.9rem, 2.6vw, 1.05rem);
+    font-weight: 600;
+    color: var(--text-main);
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .aleppo-table tbody tr:last-child td { border-bottom: none; }
+
+  .aleppo-table tbody tr:nth-child(even) { background: var(--prayer-bg); }
+
+  .aleppo-table tbody td.time-cell {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    color: var(--text-latin);
+    font-weight: 700;
+  }
+
+  .aleppo-table tbody tr.next-prayer-row {
+    background: var(--num-bg) !important;
+  }
+
+  .aleppo-table tbody tr.next-prayer-row td {
+    color: var(--num-text) !important;
+    font-weight: 800;
+  }
+
+  .aleppo-table tbody tr.next-prayer-row td.time-cell {
+    color: var(--num-text) !important;
+  }
+
+  .aleppo-status {
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--text-latin);
+    font-weight: 600;
+    padding: 8px;
+  }
 </style>
 </head>
 <body>
@@ -477,6 +567,29 @@
       </div>
     </div>
 
+    <!-- ===== جدول مواقيت الصلاة الخاص بمدينة حلب ===== -->
+    <div class="section-title">🕌 مواقيت الصلاة في مدينة حلب</div>
+    <div class="aleppo-panel">
+      <div class="aleppo-countdown-box">
+        <span id="aleppoCountdownLabel">⏳ متبقي على الأذان القادم:</span>
+        <span id="aleppoCountdown">--:--:--</span>
+      </div>
+      <table class="aleppo-table">
+        <thead>
+          <tr>
+            <th>الصلاة</th>
+            <th>وقت الأذان</th>
+          </tr>
+        </thead>
+        <tbody id="aleppoTbody">
+          <tr>
+            <td colspan="2" class="aleppo-status">جاري تحميل مواقيت حلب...</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="aleppo-status" id="aleppoStatus">الأوقات الثابتة المعتمدة لمدينة حلب</div>
+    </div>
+
     <div class="section-title">المناسبات الدينية</div>
     <div class="events-list" id="eventsList"></div>
 
@@ -509,7 +622,7 @@
           <strong>Nominatim (OpenStreetMap)</strong> لتحديد المدينة،
           و<strong>Intl.DateTimeFormat</strong> للتقويم الهجري (أم القرى).
         </p>
-        <span class="about-version">الإصدار 1.3.0</span>
+        <span class="about-version">الإصدار 1.3.2</span>
       </div>
     </div>
 
@@ -636,17 +749,15 @@
       });
     }
 
-    // تحديد الموقع ثم جلب أوقات الصلاة وفق طريقة البلد
     async function fetchPrayerTimes(lat, lon, approximate = false) {
       const date = new Date();
       const formattedDate = `${String(date.getDate()).padStart(2, '0')}-${String(date.getMonth() + 1).padStart(2, '0')}-${date.getFullYear()}`;
 
-      let method = 3; // Muslim World League للمواقع التي لا تتبع طريقة محلية محددة
+      let method = 3;
       let school = 0;
       let cityName = 'موقعك الحالي';
       let countryCode = '';
 
-      // معرفة المدينة والبلد من الإحداثيات. لا نعتمد على اسم المدينة وحده
       try {
         const geoResponse = await fetch(
           `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}&accept-language=ar`
@@ -662,15 +773,12 @@
         console.warn('تعذر تحديد اسم المدينة:', error);
       }
 
-      // اختيار طريقة الحساب حسب رمز الدولة الذي يعيده Nominatim فقط.
-      // لا نستخدم مستطيلاً جغرافياً تقريبياً؛ لأنه كان يشمل شمال سوريا
-      // وقد يصنف حلب خطأً على أنها تركيا.
       if (countryCode === 'tr') {
-        method = 13; // طريقة رئاسة الشؤون الدينية التركية Diyanet
-        school = 0;  // الحساب القياسي للعصر كما في الإصلاح السابق
+        method = 13;
+        school = 0;
         cityName = cityName === 'موقعك الحالي' ? 'تركيا' : cityName;
       } else {
-        method = 3;  // رابطة العالم الإسلامي MWL، ومنها جميع المدن السورية
+        method = 3;
         school = 0;
       }
 
@@ -686,7 +794,6 @@
 
         todayPrayerTimes = result.data.timings;
 
-        // جلب فجر اليوم التالي حتى يبقى العدّاد صحيحاً بعد صلاة العشاء
         const tomorrow = new Date();
         tomorrow.setDate(tomorrow.getDate() + 1);
         const tomorrowDate = `${String(tomorrow.getDate()).padStart(2, '0')}-${String(tomorrow.getMonth() + 1).padStart(2, '0')}-${tomorrow.getFullYear()}`;
@@ -718,7 +825,6 @@
       }
     }
 
-    // بديل عند رفض إذن الموقع أو عند فتح الصفحة عبر اتصال غير آمن (HTTP)
     async function useApproximateLocation() {
       locationText.style.display = 'inline-block';
       locationText.textContent = '📍 جارٍ تحديد موقعك التقريبي عبر الإنترنت...';
@@ -732,14 +838,12 @@
         await fetchPrayerTimes(data.latitude, data.longitude, true);
       } catch (error) {
         console.warn('تعذر تحديد الموقع عبر الإنترنت:', error);
-        // لا نترك التطبيق بلا أوقات إذا تعذر تحديد الموقع نهائياً
         locationText.textContent = '📍 تعذر تحديد موقعك؛ يتم عرض أوقات إسطنبول مؤقتاً';
         await fetchPrayerTimes(41.0082, 28.9784, true);
       }
     }
 
     function startLocationDetection() {
-      // المتصفحات لا تسمح عادةً بتحديد GPS إلا عبر HTTPS أو localhost
       const securePage = window.isSecureContext ||
         location.hostname === 'localhost' ||
         location.hostname === '127.0.0.1';
@@ -907,6 +1011,125 @@
     }
 
     generateEvents();
+
+    /* ============================================================
+       جدول مواقيت الصلاة الخاص بمدينة حلب مع عدّاد تنازلي
+       تم تثبيت الأوقات بناءً على طلبك تماماً
+       ============================================================ */
+    
+    // الأوقات الثابتة المطلوبة
+    const ALEPPO_FIXED_TIMES = {
+      Fajr: "05:56",
+      Sunrise: "07:31",
+      Dhuhr: "12:23",
+      Asr: "14:59",
+      Maghrib: "17:17",
+      Isha: "18:47"
+    };
+
+    let aleppoNextKey = null;
+    let aleppoNextTime = null;
+
+    function parseTimeToDate(timeStr, baseDate) {
+      const [h, m] = timeStr.split(':').map(Number);
+      return new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate(), h, m, 0);
+    }
+
+    function renderAleppoTable() {
+      const tbody = document.getElementById('aleppoTbody');
+      const now = new Date();
+
+      const prayerList = [
+        { name: 'الفجر', key: 'Fajr' },
+        { name: 'الشروق', key: 'Sunrise', isShuruq: true },
+        { name: 'الظهر', key: 'Dhuhr' },
+        { name: 'العصر', key: 'Asr' },
+        { name: 'المغرب', key: 'Maghrib' },
+        { name: 'العشاء', key: 'Isha' }
+      ];
+
+      const countdownPrayers = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+
+      let nextKey = null;
+      let nextTime = null;
+
+      // حساب الصلاة القادمة بناءً على الأوقات الثابتة
+      for (let key of countdownPrayers) {
+        const pTime = parseTimeToDate(ALEPPO_FIXED_TIMES[key], now);
+        if (pTime > now) {
+          nextKey = key;
+          nextTime = pTime;
+          break;
+        }
+      }
+
+      // إذا مضت كل صلوات اليوم، القادمة هي فجر الغد (بناءً على نفس الوقت الثابت)
+      if (!nextKey) {
+        nextKey = 'Fajr';
+        const tomorrow = new Date(now);
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        nextTime = parseTimeToDate(ALEPPO_FIXED_TIMES['Fajr'], tomorrow);
+      }
+
+      aleppoNextKey = nextKey;
+      aleppoNextTime = nextTime;
+
+      tbody.innerHTML = '';
+      prayerList.forEach(p => {
+        const tr = document.createElement('tr');
+        if (p.key === nextKey && !p.isShuruq) {
+          tr.classList.add('next-prayer-row');
+        }
+        const timeStr = ALEPPO_FIXED_TIMES[p.key];
+        tr.innerHTML = `<td>${p.name}</td><td class="time-cell">${timeStr}</td>`;
+        tbody.appendChild(tr);
+      });
+
+      updateAleppoCountdown();
+    }
+
+    function updateAleppoCountdown() {
+      const labelEl = document.getElementById('aleppoCountdownLabel');
+      const countdownEl = document.getElementById('aleppoCountdown');
+
+      if (!aleppoNextKey || !aleppoNextTime) {
+        labelEl.textContent = '⏳ متبقي على الأذان القادم:';
+        countdownEl.textContent = '--:--:--';
+        return;
+      }
+
+      const names = {
+        Fajr: 'الفجر', Dhuhr: 'الظهر', Asr: 'العصر',
+        Maghrib: 'المغرب', Isha: 'العشاء'
+      };
+
+      const now = new Date();
+      const diff = aleppoNextTime - now;
+
+      if (diff <= 0) {
+        countdownEl.textContent = '00:00:00';
+        renderAleppoTable(); // إعادة الحساب فوراً
+        return;
+      }
+
+      const h = Math.floor(diff / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+
+      labelEl.textContent = `⏳ متبقي على أذان ${names[aleppoNextKey] || ''}:`;
+      countdownEl.textContent =
+        `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    // عرض الجدول فور تحميل الصفحة
+    renderAleppoTable();
+
+    // تحديث العداد التنازلي كل ثانية
+    setInterval(() => {
+      if (aleppoNextKey && aleppoNextTime) {
+        updateAleppoCountdown();
+      }
+    }, 1000);
   </script>
 </body>
 </html>
