@@ -5,36 +5,58 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>التقويم الشامل وأوقات الصلاة</title>
 <style>
-  /* --- المتغيرات (الوضع الذهبي الافتراضي) --- */
+  /* --- المتغيرات (الوضع الجديد المطابق للصورة) --- */
   :root, [data-theme="gold"] {
-    --bg-page: linear-gradient(135deg, #f7e7b4 0%, #e8c96a 50%, #d4af37 100%);
-    --bg-container: #fdfbf7;
-    --bg-card: #ffffff;
-    --bg-card-hover: #fffdf5;
-    --text-main: #6b3410;
-    --text-sub: #a0522d;
-    --text-latin: #8b4513;
-    --border-color: #e8c96a;
-    --border-color-hover: #d4af37;
-    --shadow-card: 0 2px 6px rgba(139, 69, 19, 0.08);
-    --shadow-card-hover: 0 8px 22px rgba(139, 69, 19, 0.18);
-    --num-bg: linear-gradient(135deg, #d4af37, #b8941f);
+    /* الخلفية العامة (داكنة جداً) */
+    --bg-page: #1a1a1a; 
+    /* خلفية الحاوية الرئيسية (رمادي بنفسجي داكن) */
+    --bg-container: #2d2a32; 
+    /* خلفية البطاقات الداخلية */
+    --bg-card: #3d3843; 
+    --bg-card-hover: #4a4552;
+    
+    /* الألوان النصية */
+    --text-main: #f0f0f0; /* أبيض مائل للرمادي */
+    --text-sub: #b0a8b9; /* بنفسجي فاتح باهت */
+    --text-latin: #e0e0e0;
+    
+    /* الحدود */
+    --border-color: #5a4e5e;
+    --border-color-hover: #8a6d8e;
+    
+    /* الظلال */
+    --shadow-card: 0 4px 6px rgba(0, 0, 0, 0.3);
+    --shadow-card-hover: 0 8px 22px rgba(0, 0, 0, 0.5);
+    
+    /* أزرار الأرقام (لون وردي/عنابي) */
+    --num-bg: #8e4a5b; 
     --num-text: #ffffff;
-    --num-border: #8b4513;
-    --header-bg: linear-gradient(135deg, #d4af37 0%, #e8c96a 50%, #d4af37 100%);
-    --header-text: #6b3410;
-    --header-sub: #8b4513;
-    --footer-bg: linear-gradient(135deg, #f7e7b4, #e8c96a);
-    --footer-text: #6b3410;
-    --container-border: #d4af37;
-    --prayer-bg: #f5e9d0;
-    --prayer-item-bg: #ffffff;
-    --countdown-bg: #6b3410;
-    --countdown-text: #f5e9d0;
-    --btn-main-bg: #ffffff;
-    --btn-main-text: #6b3410;
+    --num-border: #6b3644;
+    
+    /* الهيدر (تدرج لوني بنفسجي غامق) */
+    --header-bg: linear-gradient(135deg, #3d3843 0%, #2d2a32 100%);
+    --header-text: #f0f0f0;
+    --header-sub: #b0a8b9;
+    
+    /* الفوتر */
+    --footer-bg: #252229;
+    --footer-text: #b0a8b9;
+    --container-border: #4a4552;
+    
+    /* أوقات الصلاة */
+    --prayer-bg: #2d2a32;
+    --prayer-item-bg: #3d3843;
+    
+    /* العد التنازلي */
+    --countdown-bg: #8e4a5b;
+    --countdown-text: #ffffff;
+    
+    /* الأزرار الرئيسية */
+    --btn-main-bg: #3d3843;
+    --btn-main-text: #ffffff;
   }
 
+  /* --- الأوضاع الأخرى (بقيت كما هي للخيارات) --- */
   /* --- الوضع الأخضر (Emerald Green) --- */
   [data-theme="green"] {
     --bg-page: linear-gradient(135deg, #d4edda 0%, #a8e6cf 50%, #56c596 100%);
@@ -199,7 +221,7 @@
     position: relative;
   }
 
-  /* --- زر تغيير الثيمات الجديد --- */
+  /* --- زر تغيير الثيمات --- */
   .theme-btn {
     position: absolute;
     top: 15px;
@@ -538,7 +560,7 @@
     font-size: 1.2rem;
     font-weight: 700;
     border-radius: 12px;
-    box-shadow: 0 3px 10px rgba(180, 148, 31, 0.45);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
     border: 1.5px solid var(--num-border);
     font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
   }
@@ -701,12 +723,12 @@
     font-weight: bold;
     cursor: pointer;
     font-family: inherit;
-    box-shadow: 0 4px 10px rgba(180, 148, 31, 0.3);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
     transition: transform 0.2s, box-shadow 0.2s;
   }
   .contact-btn:hover {
     transform: translateY(-2px);
-    box-shadow: 0 6px 15px rgba(180, 148, 31, 0.5);
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.5);
   }
 
   .modal-overlay {
@@ -810,7 +832,7 @@
     <!-- قائمة الثيمات -->
     <div class="theme-menu" id="themeMenu">
       <div class="theme-option" data-value="gold">
-        <div class="theme-color-circle" style="background: #d4af37;"></div> الذهبي
+        <div class="theme-color-circle" style="background: #8e4a5b;"></div> الجديد (الصورة)
       </div>
       <div class="theme-option" data-value="green">
         <div class="theme-color-circle" style="background: #10b981;"></div> الأخضر
