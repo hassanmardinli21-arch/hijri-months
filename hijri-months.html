@@ -3,198 +3,39 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>التقويم الشامل وأوقات الصلاة</title>
+<title>دفتر الملاحظات - التقويم الشامل</title>
 <style>
-  /* --- المتغيرات (الوضع الجديد المطابق للصورة) --- */
-  :root, [data-theme="gold"] {
-    /* الخلفية العامة (داكنة جداً) */
-    --bg-page: #1a1a1a; 
-    /* خلفية الحاوية الرئيسية (رمادي بنفسجي داكن) */
-    --bg-container: #2d2a32; 
-    /* خلفية البطاقات الداخلية */
-    --bg-card: #3d3843; 
-    --bg-card-hover: #4a4552;
-    
-    /* الألوان النصية */
-    --text-main: #f0f0f0; /* أبيض مائل للرمادي */
-    --text-sub: #b0a8b9; /* بنفسجي فاتح باهت */
-    --text-latin: #e0e0e0;
-    
-    /* الحدود */
-    --border-color: #5a4e5e;
-    --border-color-hover: #8a6d8e;
-    
-    /* الظلال */
-    --shadow-card: 0 4px 6px rgba(0, 0, 0, 0.3);
-    --shadow-card-hover: 0 8px 22px rgba(0, 0, 0, 0.5);
-    
-    /* أزرار الأرقام (لون وردي/عنابي) */
-    --num-bg: #8e4a5b; 
+  /* --- المتغيرات الأساسية (الوضع الداكن الافتراضي المطابق للصورة) --- */
+  :root {
+    --bg-page: #2b1d24; /* خلفية الصفحة العنابية الداكنة */
+    --bg-container: #8e6b75; /* لون الحاوية الرئيسية (الرمادي المائل للوردي) */
+    --bg-card: #9e7b85; /* لون البطاقات */
+    --bg-card-hover: #a88892;
+    --text-main: #ffffff;
+    --text-sub: #f0e6e8;
+    --text-latin: #ffffff;
+    --border-color: #b08d97;
+    --border-color-hover: #c9a6b0;
+    --shadow-card: 0 4px 8px rgba(0, 0, 0, 0.2);
+    --shadow-card-hover: 0 8px 22px rgba(0, 0, 0, 0.4);
+    --num-bg: #8e4a5b; /* لون الأزرار العنابية */
     --num-text: #ffffff;
     --num-border: #6b3644;
-    
-    /* الهيدر (تدرج لوني بنفسجي غامق) */
-    --header-bg: linear-gradient(135deg, #3d3843 0%, #2d2a32 100%);
-    --header-text: #f0f0f0;
-    --header-sub: #b0a8b9;
-    
-    /* الفوتر */
-    --footer-bg: #252229;
-    --footer-text: #b0a8b9;
-    --container-border: #4a4552;
-    
-    /* أوقات الصلاة */
-    --prayer-bg: #2d2a32;
-    --prayer-item-bg: #3d3843;
-    
-    /* العد التنازلي */
+    --header-bg: #8e6b75;
+    --header-text: #ffffff;
+    --header-sub: #f0e6e8;
+    --footer-bg: #2b1d24;
+    --footer-text: #f0e6e8;
+    --container-border: #b08d97;
+    --prayer-bg: #9e7b85;
+    --prayer-item-bg: #9e7b85;
     --countdown-bg: #8e4a5b;
     --countdown-text: #ffffff;
-    
-    /* الأزرار الرئيسية */
-    --btn-main-bg: #3d3843;
+    --btn-main-bg: #9e7b85;
     --btn-main-text: #ffffff;
-  }
-
-  /* --- الأوضاع الأخرى (بقيت كما هي للخيارات) --- */
-  /* --- الوضع الأخضر (Emerald Green) --- */
-  [data-theme="green"] {
-    --bg-page: linear-gradient(135deg, #d4edda 0%, #a8e6cf 50%, #56c596 100%);
-    --bg-container: #f4fbf7;
-    --bg-card: #ffffff;
-    --bg-card-hover: #f0fdf4;
-    --text-main: #064e3b;
-    --text-sub: #047857;
-    --text-latin: #065f46;
-    --border-color: #6ee7b7;
-    --border-color-hover: #34d399;
-    --shadow-card: 0 2px 6px rgba(6, 78, 59, 0.08);
-    --shadow-card-hover: 0 8px 22px rgba(6, 78, 59, 0.18);
-    --num-bg: linear-gradient(135deg, #10b981, #059669);
-    --num-text: #ffffff;
-    --num-border: #064e3b;
-    --header-bg: linear-gradient(135deg, #10b981 0%, #34d399 50%, #10b981 100%);
-    --header-text: #022c22;
-    --header-sub: #064e3b;
-    --footer-bg: linear-gradient(135deg, #d4edda, #a8e6cf);
-    --footer-text: #064e3b;
-    --container-border: #10b981;
-    --prayer-bg: #d1fae5;
-    --prayer-item-bg: #ffffff;
-    --countdown-bg: #064e3b;
-    --countdown-text: #d1fae5;
-  }
-
-  /* --- الوضع الأزرق السماوي (Sky Blue) --- */
-  [data-theme="blue"] {
-    --bg-page: linear-gradient(135deg, #dbeafe 0%, #93c5fd 50%, #3b82f6 100%);
-    --bg-container: #f4f8fc;
-    --bg-card: #ffffff;
-    --bg-card-hover: #eff6ff;
-    --text-main: #1e3a8a;
-    --text-sub: #1d4ed8;
-    --text-latin: #1e40af;
-    --border-color: #93c5fd;
-    --border-color-hover: #60a5fa;
-    --shadow-card: 0 2px 6px rgba(30, 58, 138, 0.08);
-    --shadow-card-hover: 0 8px 22px rgba(30, 58, 138, 0.18);
-    --num-bg: linear-gradient(135deg, #3b82f6, #2563eb);
-    --num-text: #ffffff;
-    --num-border: #1e3a8a;
-    --header-bg: linear-gradient(135deg, #3b82f6 0%, #60a5fa 50%, #3b82f6 100%);
-    --header-text: #172554;
-    --header-sub: #1e3a8a;
-    --footer-bg: linear-gradient(135deg, #dbeafe, #93c5fd);
-    --footer-text: #1e3a8a;
-    --container-border: #3b82f6;
-    --prayer-bg: #dbeafe;
-    --prayer-item-bg: #ffffff;
-    --countdown-bg: #1e3a8a;
-    --countdown-text: #dbeafe;
-  }
-
-  /* --- الوضع الكحلي (Navy) --- */
-  [data-theme="navy"] {
-    --bg-page: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-    --bg-container: #1e293b;
-    --bg-card: #334155;
-    --bg-card-hover: #475569;
-    --text-main: #f8fafc;
-    --text-sub: #94a3b8;
-    --text-latin: #38bdf8;
-    --border-color: #475569;
-    --border-color-hover: #38bdf8;
-    --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.4);
-    --shadow-card-hover: 0 8px 22px rgba(56, 189, 248, 0.2);
-    --num-bg: linear-gradient(135deg, #0ea5e9, #0284c7);
-    --num-text: #ffffff;
-    --num-border: #082f49;
-    --header-bg: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-    --header-text: #38bdf8;
-    --header-sub: #7dd3fc;
-    --footer-bg: #0f172a;
-    --footer-text: #38bdf8;
-    --container-border: #334155;
-    --prayer-bg: #0f172a;
-    --prayer-item-bg: #334155;
-    --countdown-bg: #38bdf8;
-    --countdown-text: #0f172a;
-  }
-
-  /* --- الوضع الأسود (Black) --- */
-  [data-theme="black"] {
-    --bg-page: #000000;
-    --bg-container: #121212;
-    --bg-card: #1e1e1e;
-    --bg-card-hover: #2c2c2c;
-    --text-main: #e0e0e0;
-    --text-sub: #a0a0a0;
-    --text-latin: #ffffff;
-    --border-color: #333333;
-    --border-color-hover: #555555;
-    --shadow-card: 0 2px 8px rgba(255, 255, 255, 0.05);
-    --shadow-card-hover: 0 8px 22px rgba(255, 255, 255, 0.1);
-    --num-bg: linear-gradient(135deg, #444444, #222222);
-    --num-text: #ffffff;
-    --num-border: #111111;
-    --header-bg: #121212;
-    --header-text: #ffffff;
-    --header-sub: #a0a0a0;
-    --footer-bg: #000000;
-    --footer-text: #a0a0a0;
-    --container-border: #333333;
-    --prayer-bg: #1e1e1e;
-    --prayer-item-bg: #121212;
-    --countdown-bg: #ffffff;
-    --countdown-text: #000000;
-  }
-
-  /* --- الوضع الليلي الذهبي (Dark Gold) --- */
-  [data-theme="dark"] {
-    --bg-page: linear-gradient(135deg, #1a1410 0%, #2a2015 100%);
-    --bg-container: #221811;
-    --bg-card: #362517;
-    --bg-card-hover: #423021;
-    --text-main: #fdfbf7;
-    --text-sub: #d4af37;
-    --text-latin: #d4af37;
-    --border-color: #5a3a1e;
-    --border-color-hover: #d4af37;
-    --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.4);
-    --shadow-card-hover: 0 8px 22px rgba(212, 175, 55, 0.2);
-    --num-bg: linear-gradient(135deg, #d4af37, #b8941f);
-    --num-text: #1a1410;
-    --num-border: #8b4513;
-    --header-bg: linear-gradient(135deg, #2a2015 0%, #362517 100%);
-    --header-text: #d4af37;
-    --header-sub: #c9a961;
-    --footer-bg: #1a1410;
-    --footer-text: #d4af37;
-    --container-border: #5a3a1e;
-    --prayer-bg: #2a2015;
-    --prayer-item-bg: #362517;
-    --countdown-bg: #d4af37;
-    --countdown-text: #1a1410;
+    --sidebar-bg: #fce4ec; /* خلفية القائمة الجانبية الوردية الفاتحة */
+    --sidebar-text: #6b3644;
+    --sidebar-accent: #8e4a5b;
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; transition: background-color 0.3s, color 0.3s, border-color 0.3s; }
@@ -208,21 +49,24 @@
     align-items: flex-start;
     padding: 20px;
     padding-top: 40px;
+    overflow-x: hidden;
   }
 
+  /* --- تنسيق الحاوية الرئيسية --- */
   .container {
     width: 100%;
     max-width: 720px;
     background: var(--bg-container);
     border-radius: 24px;
-    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.4);
     overflow: hidden;
     border: 2px solid var(--container-border);
     position: relative;
+    z-index: 10;
   }
 
-  /* --- زر تغيير الثيمات --- */
-  .theme-btn {
+  /* --- زر فتح القائمة الجانبية --- */
+  .menu-toggle {
     position: absolute;
     top: 15px;
     left: 15px;
@@ -241,61 +85,116 @@
     z-index: 100;
     transition: transform 0.2s;
   }
-  .theme-btn:hover { transform: scale(1.1); }
+  .menu-toggle:hover { transform: scale(1.1); }
 
-  .theme-menu {
-    position: absolute;
-    top: 70px;
-    left: 15px;
-    background: var(--bg-card);
-    border: 2px solid var(--container-border);
-    border-radius: 16px;
-    padding: 10px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-    z-index: 99;
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(-10px);
-    transition: all 0.3s ease;
+  /* --- القائمة الجانبية (Sidebar) المطابقة للصورة --- */
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: -320px;
+    width: 300px;
+    height: 100vh;
+    background: var(--sidebar-bg);
+    border-right: 3px solid var(--sidebar-accent);
+    padding: 20px;
+    overflow-y: auto;
+    z-index: 2000;
+    transition: left 0.3s ease;
+    box-shadow: 5px 0 15px rgba(0,0,0,0.2);
+    color: var(--sidebar-text);
   }
-  .theme-menu.active {
-    opacity: 1;
-    visibility: visible;
-    transform: translateY(0);
+  .sidebar.open {
+    left: 0;
   }
+  .sidebar-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 1999;
+    display: none;
+  }
+  .sidebar-overlay.active { display: block; }
 
-  .theme-option {
+  .sidebar-header {
     display: flex;
+    justify-content: space-between;
     align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--sidebar-accent);
+  }
+  .sidebar-header h2 {
+    font-size: 1.2rem;
+    color: var(--sidebar-accent);
+  }
+  .close-sidebar {
+    background: none;
+    border: 2px solid var(--sidebar-accent);
+    color: var(--sidebar-accent);
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 1rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .sidebar-section {
+    margin-bottom: 20px;
+  }
+  .sidebar-section h3 {
+    font-size: 0.9rem;
+    margin-bottom: 10px;
+    color: var(--sidebar-text);
+  }
+
+  .color-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
     gap: 10px;
-    padding: 8px 12px;
+  }
+  .color-box {
+    height: 50px;
     border-radius: 10px;
     cursor: pointer;
-    background: var(--bg-container);
-    border: 1px solid var(--border-color);
-    font-size: 0.9rem;
-    font-weight: 600;
-    color: var(--text-main);
-    transition: background 0.2s;
+    border: 2px solid transparent;
+    transition: transform 0.2s;
+    position: relative;
   }
-  .theme-option:hover { background: var(--prayer-bg); }
-  .theme-color-circle {
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    border: 1px solid #ccc;
+  .color-box:hover { transform: scale(1.05); }
+  .color-box.active { border-color: #333; }
+
+  .color-input-group {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    background: rgba(255,255,255,0.3);
+    padding: 5px 10px;
+    border-radius: 8px;
+  }
+  .color-input-group label {
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .color-input-group input[type="color"] {
+    width: 30px;
+    height: 30px;
+    border: none;
+    cursor: pointer;
+    background: none;
   }
 
+  /* --- الهيدر --- */
   .header {
     background: var(--header-bg);
     padding: 25px 20px;
     text-align: center;
     position: relative;
   }
-
   .header::after {
     content: '';
     position: absolute;
@@ -303,10 +202,62 @@
     height: 4px;
     background: var(--countdown-bg);
   }
-
   .header h1 { color: var(--header-text); font-size: clamp(1.3rem, 4vw, 1.8rem); font-weight: 700; }
   .header p { color: var(--header-sub); font-size: clamp(0.75rem, 2.5vw, 0.9rem); margin-top: 6px; font-weight: 600; }
 
+  /* --- حقل الملاحظات الكبير (المطابق للصورة) --- */
+  .notes-area {
+    padding: 20px;
+    background: var(--bg-container);
+  }
+  .notes-input {
+    width: 100%;
+    min-height: 150px;
+    background: var(--bg-card);
+    border: 2px solid var(--border-color);
+    border-radius: 12px;
+    padding: 15px;
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 1rem;
+    resize: vertical;
+    outline: none;
+  }
+  .notes-input::placeholder {
+    color: var(--text-sub);
+  }
+  .notes-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+  .notes-btn {
+    flex: 1;
+    min-width: 100px;
+    padding: 10px;
+    background: var(--bg-card);
+    color: var(--text-main);
+    border: 2px solid var(--border-color);
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    transition: background 0.2s;
+  }
+  .notes-btn:hover {
+    background: var(--bg-card-hover);
+  }
+  .notes-btn.main-btn {
+    background: var(--countdown-bg);
+    color: var(--countdown-text);
+    border-color: var(--num-border);
+  }
+
+  /* --- شريط العد التنازلي --- */
   .countdown-panel {
     display: flex;
     flex-direction: column;
@@ -315,7 +266,6 @@
     background: var(--bg-card);
     border-bottom: 2px solid var(--border-color);
   }
-
   .countdown-box {
     background: var(--countdown-bg);
     color: var(--countdown-text);
@@ -328,20 +278,19 @@
     box-shadow: 0 4px 10px rgba(0,0,0,0.1);
     font-size: clamp(0.85rem, 2.5vw, 1rem);
   }
-
   .countdown-box span {
     font-family: 'Segoe UI', Tahoma, sans-serif;
     font-size: clamp(1rem, 3vw, 1.2rem);
     letter-spacing: 1px;
   }
 
+  /* --- معلومات الصلاة --- */
   .info-panel {
     background: var(--prayer-bg);
     border-bottom: 2px solid var(--container-border);
     padding: 20px;
     text-align: center;
   }
-
   .live-clock {
     font-size: 2rem;
     font-weight: 700;
@@ -349,7 +298,6 @@
     margin-bottom: 5px;
     font-family: 'Segoe UI', Tahoma, sans-serif;
   }
-
   .current-dates {
     font-size: 1rem;
     color: var(--text-main);
@@ -357,9 +305,7 @@
     margin-bottom: 10px;
     line-height: 1.6;
   }
-
   .current-dates span { color: var(--text-latin); display: block; margin-top: 4px;}
-
   .location-text {
     font-size: 0.9rem;
     color: var(--text-main);
@@ -371,18 +317,15 @@
     border-radius: 20px;
     border: 1px solid var(--border-color);
   }
-
   .prayer-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 10px;
     margin-top: 10px;
   }
-
   @media (min-width: 600px) {
     .prayer-grid { grid-template-columns: repeat(3, 1fr); }
   }
-
   .prayer-item {
     background: var(--prayer-item-bg);
     padding: 12px 5px;
@@ -393,7 +336,6 @@
     color: var(--text-main);
     box-shadow: 0 2px 5px rgba(0,0,0,0.05);
   }
-
   .prayer-item span {
     display: block;
     font-size: 1.2rem;
@@ -413,214 +355,7 @@
     border-top: 2px solid var(--border-color);
   }
 
-  .events-list {
-    padding: 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    background: var(--bg-container);
-  }
-
-  .event-card {
-    display: flex;
-    align-items: center;
-    background: var(--bg-card);
-    border-radius: 16px;
-    padding: 15px;
-    border: 1.5px solid var(--border-color);
-    box-shadow: var(--shadow-card);
-  }
-
-  .event-icon {
-    font-size: 1.8rem;
-    margin-left: 15px;
-    background: var(--prayer-bg);
-    width: 50px;
-    height: 50px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    border-radius: 50%;
-    border: 1px solid var(--border-color);
-    flex-shrink: 0;
-  }
-
-  .event-info { flex: 1; }
-
-  .event-name {
-    font-size: 1.1rem;
-    font-weight: bold;
-    color: var(--text-main);
-    margin-bottom: 4px;
-  }
-
-  .event-date {
-    font-size: 0.85rem;
-    color: var(--text-latin);
-    font-weight: 600;
-    line-height: 1.4;
-  }
-
-  .about-panel {
-    padding: 20px;
-    background: var(--bg-container);
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .about-card {
-    background: var(--bg-card);
-    border-radius: 16px;
-    padding: 18px 20px;
-    border: 1.5px solid var(--border-color);
-    box-shadow: var(--shadow-card);
-    color: var(--text-main);
-    font-size: 0.95rem;
-    line-height: 1.8;
-  }
-
-  .about-card h3 {
-    color: var(--text-latin);
-    font-size: 1.05rem;
-    margin-bottom: 8px;
-  }
-
-  .about-card p { margin-bottom: 8px; }
-
-  .about-card ul {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-  }
-
-  .about-card ul li {
-    position: relative;
-    padding-right: 22px;
-    margin-bottom: 6px;
-    font-weight: 600;
-  }
-
-  .about-card ul li::before {
-    content: '✦';
-    position: absolute;
-    right: 0;
-    color: var(--border-color-hover);
-    font-size: 0.85rem;
-  }
-
-  .about-version {
-    display: inline-block;
-    margin-top: 6px;
-    padding: 3px 12px;
-    border-radius: 14px;
-    background: var(--prayer-bg);
-    border: 1px solid var(--border-color);
-    font-size: 0.78rem;
-    color: var(--text-latin);
-    font-weight: 700;
-    font-family: 'Segoe UI', Tahoma, sans-serif;
-  }
-
-  .months {
-    padding: 20px;
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 12px;
-    background: var(--bg-container);
-  }
-
-  .month-card {
-    display: flex;
-    align-items: center;
-    background: var(--bg-card);
-    border-radius: 16px;
-    padding: 14px 18px;
-    border: 1.5px solid var(--border-color);
-    transition: all 0.3s ease;
-    box-shadow: var(--shadow-card);
-  }
-
-  .month-card:hover {
-    transform: translateX(-6px);
-    box-shadow: var(--shadow-card-hover);
-    border-color: var(--border-color-hover);
-    background: var(--bg-card-hover);
-  }
-
-  .number {
-    flex-shrink: 0;
-    width: 46px;
-    height: 46px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    background: var(--num-bg);
-    color: var(--num-text);
-    font-size: 1.2rem;
-    font-weight: 700;
-    border-radius: 12px;
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
-    border: 1.5px solid var(--num-border);
-    font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
-  }
-
-  .month-name { flex: 1; margin-right: 16px; font-size: clamp(1rem, 3vw, 1.15rem); color: var(--text-main); font-weight: 700; }
-  .month-name small { display: block; font-size: 0.72rem; color: var(--text-latin); font-weight: 600; margin-top: 3px; letter-spacing: 0.5px; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; }
-
-  @media (min-width: 640px) {
-    .months { grid-template-columns: 1fr 1fr; gap: 14px; padding: 26px; }
-    .month-card:hover { transform: translateY(-4px); }
-    .events-list { display: grid; grid-template-columns: 1fr 1fr; }
-  }
-
-  @media (max-width: 380px) {
-    .number { width: 40px; height: 40px; font-size: 1.05rem; }
-    .month-name { margin-right: 12px; }
-    .theme-btn { top: 10px; left: 10px; width: 40px; height: 40px; font-size: 1.2rem; }
-    .theme-menu { top: 55px; left: 10px; }
-    .live-clock { font-size: 1.5rem; }
-  }
-
-  .footer {
-    text-align: center;
-    padding: 14px;
-    background: var(--footer-bg);
-    color: var(--footer-text);
-    font-size: 0.78rem;
-    font-weight: 600;
-    border-top: 2px solid var(--container-border);
-  }
-
-  .toast-notification {
-    position: fixed;
-    top: 20px;
-    left: 50%;
-    transform: translateX(-50%) translateY(-150%);
-    background: var(--countdown-bg);
-    color: var(--countdown-text);
-    padding: 15px 25px;
-    border-radius: 12px;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
-    border: 2px solid var(--container-border);
-    font-weight: bold;
-    font-size: 1rem;
-    z-index: 1000;
-    transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55), opacity 0.5s ease;
-    opacity: 0;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    text-align: center;
-    pointer-events: none;
-  }
-
-  .toast-notification.show {
-    transform: translateX(-50%) translateY(0);
-    opacity: 1;
-  }
-
-  /* --- إضافات جدول حلب --- */
+  /* --- جدول حلب --- */
   .aleppo-panel {
     padding: 20px;
     background: var(--bg-container);
@@ -628,7 +363,6 @@
     flex-direction: column;
     gap: 12px;
   }
-
   .aleppo-countdown-box {
     background: var(--countdown-bg);
     color: var(--countdown-text);
@@ -642,14 +376,6 @@
     font-size: clamp(0.9rem, 2.8vw, 1.05rem);
     border: 2px solid var(--container-border);
   }
-
-  .aleppo-countdown-box span:last-child {
-    font-family: 'Segoe UI', Tahoma, sans-serif;
-    font-size: clamp(1.1rem, 3.2vw, 1.3rem);
-    letter-spacing: 1.5px;
-    font-weight: 700;
-  }
-
   .aleppo-table {
     width: 100%;
     border-collapse: separate;
@@ -660,7 +386,6 @@
     border: 1.5px solid var(--border-color);
     box-shadow: var(--shadow-card);
   }
-
   .aleppo-table thead th {
     background: var(--header-bg);
     color: var(--header-text);
@@ -669,7 +394,6 @@
     font-weight: 700;
     border-bottom: 2px solid var(--container-border);
   }
-
   .aleppo-table tbody td {
     padding: 11px 10px;
     text-align: center;
@@ -678,184 +402,194 @@
     color: var(--text-main);
     border-bottom: 1px solid var(--border-color);
   }
-
   .aleppo-table tbody tr:last-child td { border-bottom: none; }
-
   .aleppo-table tbody tr:nth-child(even) { background: var(--prayer-bg); }
-
   .aleppo-table tbody td.time-cell {
     font-family: 'Segoe UI', Tahoma, sans-serif;
     color: var(--text-latin);
     font-weight: 700;
   }
-
   .aleppo-table tbody tr.next-prayer-row {
     background: var(--num-bg) !important;
   }
-
   .aleppo-table tbody tr.next-prayer-row td {
     color: var(--num-text) !important;
     font-weight: 800;
   }
 
-  .aleppo-table tbody tr.next-prayer-row td.time-cell {
-    color: var(--num-text) !important;
-  }
-
-  .aleppo-status {
-    text-align: center;
-    font-size: 0.85rem;
-    color: var(--text-latin);
-    font-weight: 600;
-    padding: 8px;
-  }
-
-  /* --- زر التواصل والنافذة المنبثقة --- */
-  .contact-btn {
-    display: block;
-    margin: 10px auto 0;
-    padding: 10px 24px;
-    background: var(--num-bg);
-    color: var(--num-text);
-    border: 2px solid var(--num-border);
-    border-radius: 30px;
-    font-size: 1rem;
-    font-weight: bold;
-    cursor: pointer;
-    font-family: inherit;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
-    transition: transform 0.2s, box-shadow 0.2s;
-  }
-  .contact-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.5);
-  }
-
-  .modal-overlay {
+  /* --- أزرار التحكم السفلية (العائمة) --- */
+  .floating-controls {
     position: fixed;
-    top: 0; left: 0; right: 0; bottom: 0;
-    background: rgba(0, 0, 0, 0.6);
-    backdrop-filter: blur(4px);
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
     display: flex;
-    justify-content: center;
-    align-items: center;
-    z-index: 2000;
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity 0.3s, visibility 0.3s;
-  }
-  .modal-overlay.active {
-    opacity: 1;
-    visibility: visible;
-  }
-
-  .modal-content {
-    background: var(--bg-container);
-    padding: 30px 25px;
-    border-radius: 20px;
-    width: 90%;
-    max-width: 400px;
-    box-shadow: 0 20px 50px rgba(0,0,0,0.5);
-    border: 2px solid var(--container-border);
-    text-align: center;
-    position: relative;
-    transform: translateY(20px);
-    transition: transform 0.3s;
-  }
-  .modal-overlay.active .modal-content {
-    transform: translateY(0);
-  }
-
-  .modal-close {
-    position: absolute;
-    top: 15px;
-    right: 15px;
-    background: transparent;
-    border: none;
-    font-size: 1.5rem;
-    color: var(--text-sub);
-    cursor: pointer;
-    font-weight: bold;
-    transition: color 0.2s;
-  }
-  .modal-close:hover { color: #e74c3c; }
-
-  .modal-content h2 {
-    color: var(--text-latin);
-    margin-bottom: 15px;
-    font-size: 1.4rem;
-  }
-
-  .modal-content p {
-    color: var(--text-main);
-    margin-bottom: 15px;
-    font-size: 1rem;
-    line-height: 1.6;
-  }
-
-  .contact-info-item {
-    display: flex;
-    align-items: center;
-    justify-content: center;
     gap: 10px;
+    background: var(--bg-container);
+    padding: 10px 20px;
+    border-radius: 50px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+    border: 2px solid var(--container-border);
+    z-index: 1000;
+  }
+  .float-btn {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    border: none;
     background: var(--bg-card);
-    padding: 12px;
-    border-radius: 12px;
-    margin-bottom: 10px;
-    border: 1px solid var(--border-color);
-    text-decoration: none;
     color: var(--text-main);
-    font-weight: 600;
-    font-family: 'Segoe UI', Tahoma, sans-serif;
-    transition: background 0.2s, transform 0.2s;
-  }
-  .contact-info-item:hover {
-    background: var(--prayer-bg);
-    transform: scale(1.02);
-  }
-  .contact-info-item span:first-child {
     font-size: 1.2rem;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: transform 0.2s, background 0.2s;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
   }
+  .float-btn:hover { transform: translateY(-3px); background: var(--num-bg); color: var(--num-text); }
+
+  /* --- الفوتر --- */
+  .footer {
+    text-align: center;
+    padding: 14px;
+    background: var(--footer-bg);
+    color: var(--footer-text);
+    font-size: 0.78rem;
+    font-weight: 600;
+    border-top: 2px solid var(--container-border);
+  }
+
+  /* --- عناصر أخرى --- */
+  .events-list { padding: 20px; display: flex; flex-direction: column; gap: 12px; background: var(--bg-container); }
+  .event-card { display: flex; align-items: center; background: var(--bg-card); border-radius: 16px; padding: 15px; border: 1.5px solid var(--border-color); box-shadow: var(--shadow-card); }
+  .event-icon { font-size: 1.8rem; margin-left: 15px; background: var(--prayer-bg); width: 50px; height: 50px; display: flex; justify-content: center; align-items: center; border-radius: 50%; border: 1px solid var(--border-color); flex-shrink: 0; }
+  .event-info { flex: 1; }
+  .event-name { font-size: 1.1rem; font-weight: bold; color: var(--text-main); margin-bottom: 4px; }
+  .event-date { font-size: 0.85rem; color: var(--text-latin); font-weight: 600; line-height: 1.4; }
+  .about-panel { padding: 20px; background: var(--bg-container); display: flex; flex-direction: column; gap: 12px; }
+  .about-card { background: var(--bg-card); border-radius: 16px; padding: 18px 20px; border: 1.5px solid var(--border-color); box-shadow: var(--shadow-card); color: var(--text-main); font-size: 0.95rem; line-height: 1.8; }
+  .about-card h3 { color: var(--text-latin); font-size: 1.05rem; margin-bottom: 8px; }
+  .about-card ul { list-style: none; padding: 0; margin: 0; }
+  .about-card ul li { position: relative; padding-right: 22px; margin-bottom: 6px; font-weight: 600; }
+  .about-card ul li::before { content: '✦'; position: absolute; right: 0; color: var(--border-color-hover); font-size: 0.85rem; }
+  .months { padding: 20px; display: grid; grid-template-columns: 1fr; gap: 12px; background: var(--bg-container); }
+  .month-card { display: flex; align-items: center; background: var(--bg-card); border-radius: 16px; padding: 14px 18px; border: 1.5px solid var(--border-color); transition: all 0.3s ease; box-shadow: var(--shadow-card); }
+  .month-card:hover { transform: translateX(-6px); box-shadow: var(--shadow-card-hover); border-color: var(--border-color-hover); background: var(--bg-card-hover); }
+  .number { flex-shrink: 0; width: 46px; height: 46px; display: flex; justify-content: center; align-items: center; background: var(--num-bg); color: var(--num-text); font-size: 1.2rem; font-weight: 700; border-radius: 12px; box-shadow: 0 3px 10px rgba(0,0,0,0.3); border: 1.5px solid var(--num-border); }
+  .month-name { flex: 1; margin-right: 16px; font-size: clamp(1rem, 3vw, 1.15rem); color: var(--text-main); font-weight: 700; }
+  .month-name small { display: block; font-size: 0.72rem; color: var(--text-latin); font-weight: 600; margin-top: 3px; }
+  @media (min-width: 640px) {
+    .months { grid-template-columns: 1fr 1fr; gap: 14px; padding: 26px; }
+    .month-card:hover { transform: translateY(-4px); }
+    .events-list { display: grid; grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 380px) {
+    .number { width: 40px; height: 40px; font-size: 1.05rem; }
+    .month-name { margin-right: 12px; }
+    .menu-toggle { top: 10px; left: 10px; width: 40px; height: 40px; font-size: 1.2rem; }
+    .live-clock { font-size: 1.5rem; }
+  }
+
+  /* --- توست الإشعارات --- */
+  .toast-notification { position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-150%); background: var(--countdown-bg); color: var(--countdown-text); padding: 15px 25px; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.3); border: 2px solid var(--container-border); font-weight: bold; font-size: 1rem; z-index: 3000; transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55), opacity 0.5s ease; opacity: 0; display: flex; align-items: center; gap: 10px; text-align: center; pointer-events: none; }
+  .toast-notification.show { transform: translateX(-50%) translateY(0); opacity: 1; }
 </style>
 </head>
-<body data-theme="gold">
+<body>
 
+  <!-- إشعار -->
   <div class="toast-notification" id="updateToast">
     <span>🎉</span>
     <span>تم تحديث التطبيق ليعمل بدقة حسب إحداثيات موقعك!</span>
   </div>
 
+  <!-- القائمة الجانبية (Sidebar) -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <h2>🎨 ألوان التطبيق</h2>
+      <button class="close-sidebar" id="closeSidebar">✕</button>
+    </div>
+
+    <!-- الثيمات الجاهزة -->
+    <div class="sidebar-section">
+      <h3>ثيمات جاهزة:</h3>
+      <div class="color-grid">
+        <div class="color-box" style="background: linear-gradient(135deg, #8e6b75, #8e4a5b);" data-theme="default" title="الافتراضي"></div>
+        <div class="color-box" style="background: linear-gradient(135deg, #d4af37, #b8941f);" data-theme="gold" title="ذهبي"></div>
+        <div class="color-box" style="background: linear-gradient(135deg, #10b981, #059669);" data-theme="green" title="أخضر"></div>
+        <div class="color-box" style="background: linear-gradient(135deg, #3b82f6, #2563eb);" data-theme="blue" title="أزرق"></div>
+        <div class="color-box" style="background: linear-gradient(135deg, #1e293b, #0f172a);" data-theme="navy" title="كحلي"></div>
+        <div class="color-box" style="background: #000;" data-theme="black" title="أسود"></div>
+        <div class="color-box" style="background: linear-gradient(135deg, #6b3410, #3e1e08);" data-theme="brown" title="بني"></div>
+        <div class="color-box" style="background: linear-gradient(135deg, #f3e5f5, #ce93d8);" data-theme="purple-light" title="بنفسجي فاتح"></div>
+        <div class="color-box" style="background: linear-gradient(135deg, #fff3e0, #ffb74d);" data-theme="orange-light" title="برتقالي فاتح"></div>
+      </div>
+    </div>
+
+    <!-- تخصيص الألوان -->
+    <div class="sidebar-section">
+      <h3>تخصيص الألوان:</h3>
+      
+      <div class="color-input-group">
+        <label>الخلفية الرئيسية</label>
+        <input type="color" id="colorBgPage" value="#2b1d24">
+      </div>
+      <div class="color-input-group">
+        <label>لون البطاقات</label>
+        <input type="color" id="colorBgCard" value="#9e7b85">
+      </div>
+      <div class="color-input-group">
+        <label>الحدود</label>
+        <input type="color" id="colorBorder" value="#b08d97">
+      </div>
+      <div class="color-input-group">
+        <label>لون النص</label>
+        <input type="color" id="colorText" value="#ffffff">
+      </div>
+      <div class="color-input-group">
+        <label>اللون الأساسي (أزرار)</label>
+        <input type="color" id="colorAccent" value="#8e4a5b">
+      </div>
+      <div class="color-input-group">
+        <label>خلفية الحاوية</label>
+        <input type="color" id="colorBgContainer" value="#8e6b75">
+      </div>
+    </div>
+  </div>
+
+  <!-- الحاوية الرئيسية -->
   <div class="container">
-    <!-- زر تغيير الثيمات -->
-    <button class="theme-btn" id="themeBtn" aria-label="تغيير الألوان">🎨</button>
-    
-    <!-- قائمة الثيمات -->
-    <div class="theme-menu" id="themeMenu">
-      <div class="theme-option" data-value="gold">
-        <div class="theme-color-circle" style="background: #8e4a5b;"></div> الجديد (الصورة)
-      </div>
-      <div class="theme-option" data-value="green">
-        <div class="theme-color-circle" style="background: #10b981;"></div> الأخضر
-      </div>
-      <div class="theme-option" data-value="blue">
-        <div class="theme-color-circle" style="background: #3b82f6;"></div> السماوي
-      </div>
-      <div class="theme-option" data-value="navy">
-        <div class="theme-color-circle" style="background: #1e293b;"></div> الكحلي
-      </div>
-      <div class="theme-option" data-value="black">
-        <div class="theme-color-circle" style="background: #000000;"></div> الأسود
-      </div>
-      <div class="theme-option" data-value="dark">
-        <div class="theme-color-circle" style="background: #221811;"></div> ليلي
-      </div>
-    </div>
+    <!-- زر فتح القائمة -->
+    <button class="menu-toggle" id="menuToggle" aria-label="تغيير الألوان">🎨</button>
 
+    <!-- الهيدر -->
     <div class="header">
-      <h1>التقويم الشامل</h1>
-      <p>الهجري • أوقات الصلاة • المناسبات</p>
+      <h1>دفتر الملاحظات</h1>
+      <p>التقويم • أوقات الصلاة • المناسبات</p>
     </div>
 
+    <!-- حقل الملاحظات (مطابق للصورة) -->
+    <div class="notes-area">
+      <textarea class="notes-input" placeholder="اكتب ملاحظتك هنا... (يمكنك لصق صورة مباشرة Ctrl+V)"></textarea>
+      <div class="notes-actions">
+        <button class="notes-btn">📎 إرفاق ملف</button>
+        <button class="notes-btn">🖼️ إضافة صورة</button>
+      </div>
+      <div class="notes-actions" style="margin-top: 5px;">
+        <button class="notes-btn main-btn">💾 حفظ على السحابة</button>
+      </div>
+      <div class="notes-actions" style="margin-top: 5px;">
+        <button class="notes-btn">📥 استيراد</button>
+        <button class="notes-btn">📤 تصدير</button>
+      </div>
+      <div class="notes-actions" style="margin-top: 5px;">
+        <button class="notes-btn" style="flex: 100%;">📑 إظهار الفهرس</button>
+      </div>
+    </div>
+
+    <!-- العد التنازلي -->
     <div class="countdown-panel">
       <div class="countdown-box" id="prayerCountdownBox">
         <span>⏳ متبقي على الصلاة القادمة:</span>
@@ -867,21 +601,17 @@
       </div>
     </div>
 
+    <!-- معلومات الوقت والصلاة -->
     <div class="info-panel">
       <div class="live-clock" id="liveClock">--:--:--</div>
-      
-      <div class="current-dates" id="dateContainer">
-        جاري تحميل التاريخ...
-      </div>
-      
+      <div class="current-dates" id="dateContainer">جاري تحميل التاريخ...</div>
       <div class="location-text" id="locationText" style="display: none;">جاري تحديد المدينة...</div>
-
       <div class="prayer-grid" id="prayerGrid">
         <div class="prayer-item" style="grid-column: 1/-1; color: var(--text-sub);">جاري تحديد الموقع وجلب أوقات الصلاة...</div>
       </div>
     </div>
 
-    <!-- ===== جدول مواقيت الصلاة الخاص بمدينة حلب ===== -->
+    <!-- جدول حلب -->
     <div class="section-title">🕌 مواقيت الصلاة في مدينة حلب</div>
     <div class="aleppo-panel">
       <div class="aleppo-countdown-box">
@@ -890,68 +620,44 @@
       </div>
       <table class="aleppo-table">
         <thead>
-          <tr>
-            <th>الصلاة</th>
-            <th>وقت الأذان</th>
-          </tr>
+          <tr><th>الصلاة</th><th>وقت الأذان</th></tr>
         </thead>
         <tbody id="aleppoTbody">
-          <tr>
-            <td colspan="2" class="aleppo-status">جاري تحميل مواقيت حلب...</td>
-          </tr>
+          <tr><td colspan="2" class="aleppo-status">جاري تحميل مواقيت حلب...</td></tr>
         </tbody>
       </table>
-      <div class="aleppo-status" id="aleppoStatus">الأوقات الثابتة المعتمدة لمدينة حلب</div>
-      
-      <!-- زر التواصل مع المطور -->
-      <button class="contact-btn" id="openContactModal">📞 تواصل مع المطور</button>
     </div>
 
+    <!-- المناسبات -->
     <div class="section-title">المناسبات الدينية</div>
     <div class="events-list" id="eventsList"></div>
 
+    <!-- حول التطبيق -->
     <div class="section-title">حول التطبيق</div>
     <div class="about-panel">
       <div class="about-card">
-        <h3>📖 التقويم الشامل وأوقات الصلاة</h3>
-        <p>
-          تطبيق ويب متجاوب يعرض التاريخ الهجري والميلادي، وأوقات الصلاة الدقيقة
-          حسب موقعك الجغرافي، مع عدّاد تنازلي للصلاة القادمة، والمناسبات الدينية
-          الهجرية، وقائمة الأشهر الهجرية.
-        </p>
+        <h3>📖 دفتر الملاحظات والتقويم</h3>
+        <p>تطبيق ويب متجاوب يعرض التاريخ الهجري والميلادي، وأوقات الصلاة الدقيقة حسب موقعك الجغرافي، مع إمكانية تدوين الملاحظات وتخصيص الألوان بالكامل.</p>
       </div>
       <div class="about-card">
         <h3>✨ المميزات</h3>
         <ul>
           <li>تحديد الموقع تلقائياً وجلب أوقات الصلاة بدقة.</li>
-          <li>دعم التوقيت التركي الرسمي (Diyanet) عبر مصدر مباشر.</li>
+          <li>لوحة تخصيص ألوان كاملة (مطابقة للصورة).</li>
+          <li>دفتر ملاحظات مع إمكانية إرفاق الملفات والصور.</li>
           <li>عدّاد تنازلي للصلاة القادمة وقدوم رمضان.</li>
           <li>عرض المناسبات الدينية بالتاريخين الهجري والميلادي.</li>
-          <li>تغيير ألوان التطبيق (ثيمات متعددة).</li>
-          <li>تصميم متجاوب يعمل على الجوال والحاسوب.</li>
         </ul>
       </div>
-      
-      <!-- بيانات المطور -->
       <div class="about-card">
         <h3>👨‍💻 المطور</h3>
         <p><strong>حسان مارديني</strong></p>
         <p>📧 hassanmardinli21@gmail.com</p>
         <p>📱 +905060917640</p>
       </div>
-
-      <div class="about-card">
-        <h3>🛠️ التقنيات المستخدمة</h3>
-        <p>
-          HTML5 / CSS3 / JavaScript (Vanilla)، مع الاعتماد على
-          <strong>Aladhan API</strong> و<strong>مصدر تركي بديل</strong> لأوقات الصلاة، و
-          <strong>Nominatim (OpenStreetMap)</strong> لتحديد المدينة،
-          و<strong>Intl.DateTimeFormat</strong> للتقويم الهجري (أم القرى).
-        </p>
-        <span class="about-version">الإصدار 1.3.4</span>
-      </div>
     </div>
 
+    <!-- الأشهر -->
     <div class="section-title">الأشهر الهجرية</div>
     <div class="months">
       <div class="month-card"><div class="number">1</div><div class="month-name">محرّم <small>Muharram</small></div></div>
@@ -971,30 +677,17 @@
     <div class="footer">تصميم متجاوب — أوقات صلاة دقيقة</div>
   </div>
 
-  <!-- نافذة التواصل المنبثقة -->
-  <div class="modal-overlay" id="contactModal">
-    <div class="modal-content">
-      <button class="modal-close" id="closeContactModal">×</button>
-      <h2>تواصل مع المطور</h2>
-      <p>يسعدني تواصلكم واستفساراتكم</p>
-      
-      <div style="margin-bottom: 15px; text-align: right; padding: 0 10px;">
-        <p style="margin-bottom: 5px;"><strong>الاسم:</strong> حسان مارديني</p>
-      </div>
-
-      <a href="mailto:hassanmardinli21@gmail.com" class="contact-info-item">
-        <span>📧</span>
-        <span>hassanmardinli21@gmail.com</span>
-      </a>
-      
-      <a href="tel:+905060917640" class="contact-info-item">
-        <span>📱</span>
-        <span>+90 506 091 76 40</span>
-      </a>
-    </div>
+  <!-- أزرار التحكم العائمة في الأسفل (مطابقة للصورة) -->
+  <div class="floating-controls">
+    <button class="float-btn" title="رفع">⬆️</button>
+    <button class="float-btn" title="خفض">⬇️</button>
+    <button class="float-btn" title="السابق">⬅️</button>
+    <button class="float-btn" title="التالي">➡️</button>
+    <button class="float-btn" title="إضافة">ℹ️</button>
   </div>
 
   <script>
+    // ---- إشعار التحديث ----
     window.addEventListener('load', () => {
       if (!sessionStorage.getItem('updateToastShown')) {
         const toast = document.getElementById('updateToast');
@@ -1004,60 +697,336 @@
       }
     });
 
-    // ---- منطق تغيير الثيمات ----
-    const themeBtn = document.getElementById('themeBtn');
-    const themeMenu = document.getElementById('themeMenu');
-    const themeOptions = document.querySelectorAll('.theme-option');
-    const bodyElement = document.body;
+    // ---- التحكم في القائمة الجانبية ----
+    const menuToggle = document.getElementById('menuToggle');
+    const sidebar = document.getElementById('sidebar');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
+    const closeSidebar = document.getElementById('closeSidebar');
 
-    // تحميل الثيم المحفوظ
-    const savedTheme = localStorage.getItem('appTheme') || 'gold';
-    bodyElement.setAttribute('data-theme', savedTheme);
+    function openSidebar() {
+      sidebar.classList.add('open');
+      sidebarOverlay.classList.add('active');
+    }
+    function closeSidebarFn() {
+      sidebar.classList.remove('open');
+      sidebarOverlay.classList.remove('active');
+    }
 
-    // فتح وإغلاق القائمة
-    themeBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      themeMenu.classList.toggle('active');
-    });
+    menuToggle.addEventListener('click', openSidebar);
+    closeSidebar.addEventListener('click', closeSidebarFn);
+    sidebarOverlay.addEventListener('click', closeSidebarFn);
 
-    // إغلاق القائمة عند النقر خارجها
-    document.addEventListener('click', (e) => {
-      if (!themeMenu.contains(e.target) && e.target !== themeBtn) {
-        themeMenu.classList.remove('active');
+    // ---- تغيير الثيمات الجاهزة ----
+    const themeBoxes = document.querySelectorAll('.color-box');
+    const root = document.documentElement;
+
+    const themes = {
+      default: {
+        '--bg-page': '#2b1d24',
+        '--bg-container': '#8e6b75',
+        '--bg-card': '#9e7b85',
+        '--bg-card-hover': '#a88892',
+        '--text-main': '#ffffff',
+        '--text-sub': '#f0e6e8',
+        '--text-latin': '#ffffff',
+        '--border-color': '#b08d97',
+        '--border-color-hover': '#c9a6b0',
+        '--num-bg': '#8e4a5b',
+        '--num-text': '#ffffff',
+        '--num-border': '#6b3644',
+        '--header-bg': '#8e6b75',
+        '--header-text': '#ffffff',
+        '--header-sub': '#f0e6e8',
+        '--footer-bg': '#2b1d24',
+        '--footer-text': '#f0e6e8',
+        '--container-border': '#b08d97',
+        '--prayer-bg': '#9e7b85',
+        '--prayer-item-bg': '#9e7b85',
+        '--countdown-bg': '#8e4a5b',
+        '--countdown-text': '#ffffff',
+        '--sidebar-bg': '#fce4ec',
+        '--sidebar-text': '#6b3644',
+        '--sidebar-accent': '#8e4a5b'
+      },
+      gold: {
+        '--bg-page': 'linear-gradient(135deg, #f7e7b4 0%, #e8c96a 50%, #d4af37 100%)',
+        '--bg-container': '#fdfbf7',
+        '--bg-card': '#ffffff',
+        '--bg-card-hover': '#fffdf5',
+        '--text-main': '#6b3410',
+        '--text-sub': '#a0522d',
+        '--text-latin': '#8b4513',
+        '--border-color': '#e8c96a',
+        '--border-color-hover': '#d4af37',
+        '--num-bg': 'linear-gradient(135deg, #d4af37, #b8941f)',
+        '--num-text': '#ffffff',
+        '--num-border': '#8b4513',
+        '--header-bg': 'linear-gradient(135deg, #d4af37 0%, #e8c96a 50%, #d4af37 100%)',
+        '--header-text': '#6b3410',
+        '--header-sub': '#8b4513',
+        '--footer-bg': 'linear-gradient(135deg, #f7e7b4, #e8c96a)',
+        '--footer-text': '#6b3410',
+        '--container-border': '#d4af37',
+        '--prayer-bg': '#f5e9d0',
+        '--prayer-item-bg': '#ffffff',
+        '--countdown-bg': '#6b3410',
+        '--countdown-text': '#f5e9d0',
+        '--sidebar-bg': '#fdfbf7',
+        '--sidebar-text': '#6b3410',
+        '--sidebar-accent': '#d4af37'
+      },
+      green: {
+        '--bg-page': 'linear-gradient(135deg, #d4edda 0%, #a8e6cf 50%, #56c596 100%)',
+        '--bg-container': '#f4fbf7',
+        '--bg-card': '#ffffff',
+        '--bg-card-hover': '#f0fdf4',
+        '--text-main': '#064e3b',
+        '--text-sub': '#047857',
+        '--text-latin': '#065f46',
+        '--border-color': '#6ee7b7',
+        '--border-color-hover': '#34d399',
+        '--num-bg': 'linear-gradient(135deg, #10b981, #059669)',
+        '--num-text': '#ffffff',
+        '--num-border': '#064e3b',
+        '--header-bg': 'linear-gradient(135deg, #10b981 0%, #34d399 50%, #10b981 100%)',
+        '--header-text': '#022c22',
+        '--header-sub': '#064e3b',
+        '--footer-bg': 'linear-gradient(135deg, #d4edda, #a8e6cf)',
+        '--footer-text': '#064e3b',
+        '--container-border': '#10b981',
+        '--prayer-bg': '#d1fae5',
+        '--prayer-item-bg': '#ffffff',
+        '--countdown-bg': '#064e3b',
+        '--countdown-text': '#d1fae5',
+        '--sidebar-bg': '#f4fbf7',
+        '--sidebar-text': '#064e3b',
+        '--sidebar-accent': '#10b981'
+      },
+      blue: {
+        '--bg-page': 'linear-gradient(135deg, #dbeafe 0%, #93c5fd 50%, #3b82f6 100%)',
+        '--bg-container': '#f4f8fc',
+        '--bg-card': '#ffffff',
+        '--bg-card-hover': '#eff6ff',
+        '--text-main': '#1e3a8a',
+        '--text-sub': '#1d4ed8',
+        '--text-latin': '#1e40af',
+        '--border-color': '#93c5fd',
+        '--border-color-hover': '#60a5fa',
+        '--num-bg': 'linear-gradient(135deg, #3b82f6, #2563eb)',
+        '--num-text': '#ffffff',
+        '--num-border': '#1e3a8a',
+        '--header-bg': 'linear-gradient(135deg, #3b82f6 0%, #60a5fa 50%, #3b82f6 100%)',
+        '--header-text': '#172554',
+        '--header-sub': '#1e3a8a',
+        '--footer-bg': 'linear-gradient(135deg, #dbeafe, #93c5fd)',
+        '--footer-text': '#1e3a8a',
+        '--container-border': '#3b82f6',
+        '--prayer-bg': '#dbeafe',
+        '--prayer-item-bg': '#ffffff',
+        '--countdown-bg': '#1e3a8a',
+        '--countdown-text': '#dbeafe',
+        '--sidebar-bg': '#f4f8fc',
+        '--sidebar-text': '#1e3a8a',
+        '--sidebar-accent': '#3b82f6'
+      },
+      navy: {
+        '--bg-page': 'linear-gradient(135deg, #1e293b 0%, #0f172a 100%)',
+        '--bg-container': '#1e293b',
+        '--bg-card': '#334155',
+        '--bg-card-hover': '#475569',
+        '--text-main': '#f8fafc',
+        '--text-sub': '#94a3b8',
+        '--text-latin': '#38bdf8',
+        '--border-color': '#475569',
+        '--border-color-hover': '#38bdf8',
+        '--num-bg': 'linear-gradient(135deg, #0ea5e9, #0284c7)',
+        '--num-text': '#ffffff',
+        '--num-border': '#082f49',
+        '--header-bg': 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)',
+        '--header-text': '#38bdf8',
+        '--header-sub': '#7dd3fc',
+        '--footer-bg': '#0f172a',
+        '--footer-text': '#38bdf8',
+        '--container-border': '#334155',
+        '--prayer-bg': '#0f172a',
+        '--prayer-item-bg': '#334155',
+        '--countdown-bg': '#38bdf8',
+        '--countdown-text': '#0f172a',
+        '--sidebar-bg': '#1e293b',
+        '--sidebar-text': '#f8fafc',
+        '--sidebar-accent': '#38bdf8'
+      },
+      black: {
+        '--bg-page': '#000000',
+        '--bg-container': '#121212',
+        '--bg-card': '#1e1e1e',
+        '--bg-card-hover': '#2c2c2c',
+        '--text-main': '#e0e0e0',
+        '--text-sub': '#a0a0a0',
+        '--text-latin': '#ffffff',
+        '--border-color': '#333333',
+        '--border-color-hover': '#555555',
+        '--num-bg': 'linear-gradient(135deg, #444444, #222222)',
+        '--num-text': '#ffffff',
+        '--num-border': '#111111',
+        '--header-bg': '#121212',
+        '--header-text': '#ffffff',
+        '--header-sub': '#a0a0a0',
+        '--footer-bg': '#000000',
+        '--footer-text': '#a0a0a0',
+        '--container-border': '#333333',
+        '--prayer-bg': '#1e1e1e',
+        '--prayer-item-bg': '#121212',
+        '--countdown-bg': '#ffffff',
+        '--countdown-text': '#000000',
+        '--sidebar-bg': '#121212',
+        '--sidebar-text': '#e0e0e0',
+        '--sidebar-accent': '#ffffff'
+      },
+      brown: {
+        '--bg-page': '#3e1e08',
+        '--bg-container': '#5a3a1e',
+        '--bg-card': '#6b4a2e',
+        '--bg-card-hover': '#7d5a3a',
+        '--text-main': '#fdfbf7',
+        '--text-sub': '#d4af37',
+        '--text-latin': '#d4af37',
+        '--border-color': '#8b4513',
+        '--border-color-hover': '#d4af37',
+        '--num-bg': 'linear-gradient(135deg, #d4af37, #b8941f)',
+        '--num-text': '#1a1410',
+        '--num-border': '#8b4513',
+        '--header-bg': 'linear-gradient(135deg, #2a2015 0%, #362517 100%)',
+        '--header-text': '#d4af37',
+        '--header-sub': '#c9a961',
+        '--footer-bg': '#1a1410',
+        '--footer-text': '#d4af37',
+        '--container-border': '#5a3a1e',
+        '--prayer-bg': '#2a2015',
+        '--prayer-item-bg': '#362517',
+        '--countdown-bg': '#d4af37',
+        '--countdown-text': '#1a1410',
+        '--sidebar-bg': '#2a2015',
+        '--sidebar-text': '#d4af37',
+        '--sidebar-accent': '#d4af37'
+      },
+      'purple-light': {
+        '--bg-page': '#f3e5f5',
+        '--bg-container': '#e1bee7',
+        '--bg-card': '#ffffff',
+        '--bg-card-hover': '#f3e5f5',
+        '--text-main': '#4a148c',
+        '--text-sub': '#7b1fa2',
+        '--text-latin': '#6a1b9a',
+        '--border-color': '#ce93d8',
+        '--border-color-hover': '#ab47bc',
+        '--num-bg': 'linear-gradient(135deg, #ab47bc, #8e24aa)',
+        '--num-text': '#ffffff',
+        '--num-border': '#4a148c',
+        '--header-bg': 'linear-gradient(135deg, #ce93d8 0%, #e1bee7 50%, #ce93d8 100%)',
+        '--header-text': '#4a148c',
+        '--header-sub': '#6a1b9a',
+        '--footer-bg': '#e1bee7',
+        '--footer-text': '#4a148c',
+        '--container-border': '#ce93d8',
+        '--prayer-bg': '#f3e5f5',
+        '--prayer-item-bg': '#ffffff',
+        '--countdown-bg': '#4a148c',
+        '--countdown-text': '#f3e5f5',
+        '--sidebar-bg': '#ffffff',
+        '--sidebar-text': '#4a148c',
+        '--sidebar-accent': '#ab47bc'
+      },
+      'orange-light': {
+        '--bg-page': '#fff3e0',
+        '--bg-container': '#ffe0b2',
+        '--bg-card': '#ffffff',
+        '--bg-card-hover': '#fff3e0',
+        '--text-main': '#e65100',
+        '--text-sub': '#ef6c00',
+        '--text-latin': '#f57c00',
+        '--border-color': '#ffb74d',
+        '--border-color-hover': '#ff9800',
+        '--num-bg': 'linear-gradient(135deg, #ff9800, #f57c00)',
+        '--num-text': '#ffffff',
+        '--num-border': '#e65100',
+        '--header-bg': 'linear-gradient(135deg, #ffb74d 0%, #ffe0b2 50%, #ffb74d 100%)',
+        '--header-text': '#e65100',
+        '--header-sub': '#f57c00',
+        '--footer-bg': '#ffe0b2',
+        '--footer-text': '#e65100',
+        '--container-border': '#ffb74d',
+        '--prayer-bg': '#fff3e0',
+        '--prayer-item-bg': '#ffffff',
+        '--countdown-bg': '#e65100',
+        '--countdown-text': '#fff3e0',
+        '--sidebar-bg': '#ffffff',
+        '--sidebar-text': '#e65100',
+        '--sidebar-accent': '#ff9800'
       }
-    });
+    };
 
-    // تغيير الثيم
-    themeOptions.forEach(option => {
-      option.addEventListener('click', () => {
-        const theme = option.getAttribute('data-value');
-        bodyElement.setAttribute('data-theme', theme);
-        localStorage.setItem('appTheme', theme);
-        themeMenu.classList.remove('active');
+    function applyTheme(themeName) {
+      const theme = themes[themeName];
+      if (!theme) return;
+      
+      for (const [key, value] of Object.entries(theme)) {
+        root.style.setProperty(key, value);
+      }
+      
+      // تحديث الحقول في القائمة الجانبية
+      document.getElementById('colorBgPage').value = theme['--bg-page'].startsWith('#') ? theme['--bg-page'] : '#2b1d24';
+      document.getElementById('colorBgCard').value = theme['--bg-card'];
+      document.getElementById('colorBorder').value = theme['--border-color'];
+      document.getElementById('colorText').value = theme['--text-main'];
+      document.getElementById('colorAccent').value = theme['--num-bg'].startsWith('#') ? theme['--num-bg'] : '#8e4a5b';
+      document.getElementById('colorBgContainer').value = theme['--bg-container'];
+      
+      localStorage.setItem('appTheme', themeName);
+    }
+
+    themeBoxes.forEach(box => {
+      box.addEventListener('click', () => {
+        const themeName = box.getAttribute('data-theme');
+        applyTheme(themeName);
+        themeBoxes.forEach(b => b.classList.remove('active'));
+        box.classList.add('active');
       });
     });
-    // -----------------------------
 
-    // ---- منطق النافذة المنبثقة ----
-    const contactModal = document.getElementById('contactModal');
-    const openContactModal = document.getElementById('openContactModal');
-    const closeContactModal = document.getElementById('closeContactModal');
+    // تحميل الثيم المحفوظ
+    const savedTheme = localStorage.getItem('appTheme') || 'default';
+    applyTheme(savedTheme);
+    const activeBox = document.querySelector(`.color-box[data-theme="${savedTheme}"]`);
+    if (activeBox) activeBox.classList.add('active');
 
-    openContactModal.addEventListener('click', () => {
-      contactModal.classList.add('active');
+    // ---- تخصيص الألوان اليدوي ----
+    document.getElementById('colorBgPage').addEventListener('input', (e) => {
+      root.style.setProperty('--bg-page', e.target.value);
+    });
+    document.getElementById('colorBgCard').addEventListener('input', (e) => {
+      root.style.setProperty('--bg-card', e.target.value);
+      root.style.setProperty('--prayer-bg', e.target.value);
+      root.style.setProperty('--prayer-item-bg', e.target.value);
+    });
+    document.getElementById('colorBorder').addEventListener('input', (e) => {
+      root.style.setProperty('--border-color', e.target.value);
+    });
+    document.getElementById('colorText').addEventListener('input', (e) => {
+      root.style.setProperty('--text-main', e.target.value);
+      root.style.setProperty('--text-latin', e.target.value);
+      root.style.setProperty('--header-text', e.target.value);
+    });
+    document.getElementById('colorAccent').addEventListener('input', (e) => {
+      root.style.setProperty('--num-bg', e.target.value);
+      root.style.setProperty('--countdown-bg', e.target.value);
+    });
+    document.getElementById('colorBgContainer').addEventListener('input', (e) => {
+      root.style.setProperty('--bg-container', e.target.value);
+      root.style.setProperty('--header-bg', e.target.value);
     });
 
-    closeContactModal.addEventListener('click', () => {
-      contactModal.classList.remove('active');
-    });
-
-    contactModal.addEventListener('click', (e) => {
-      if (e.target === contactModal) {
-        contactModal.classList.remove('active');
-      }
-    });
-    // -----------------------------
-
+    // ---- وظائف التطبيق الأصلية (أوقات الصلاة، إلخ) ----
     let todayPrayerTimes = null;
     let tomorrowFajrTime = null;
 
