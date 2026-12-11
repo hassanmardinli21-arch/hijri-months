@@ -14,54 +14,78 @@
     --countdown-bg: #8e4a5b; --countdown-text: #ffffff; --sidebar-bg: #fce4ec; --sidebar-text: #6b3644;
     --sidebar-accent: #8e4a5b;
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: 'Segoe UI', 'Tahoma', sans-serif; background: var(--bg-page); min-height: 100vh; display: flex; justify-content: center; padding: 20px; padding-bottom: 100px; }
-  .container { width: 100%; max-width: 720px; background: var(--bg-container); border-radius: 24px; overflow: hidden; border: 2px solid var(--container-border); padding-bottom: 20px; position: relative; }
+  * { box-sizing: border-box; margin: 0; padding: 0; transition: background-color 0.3s, color 0.3s; }
+  body { font-family: 'Segoe UI', 'Tahoma', sans-serif; background: var(--bg-page); min-height: 100vh; display: flex; justify-content: center; padding: 20px; padding-bottom: 100px; overflow-x: hidden; }
+  .container { width: 100%; max-width: 720px; background: var(--bg-container); border-radius: 24px; box-shadow: 0 16px 48px rgba(0,0,0,0.4); overflow: hidden; border: 2px solid var(--container-border); padding-bottom: 20px; position: relative; }
   
   /* الأزرار السفلية */
-  .floating-controls { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; background: var(--bg-container); padding: 10px 20px; border-radius: 50px; border: 2px solid var(--container-border); z-index: 1000; }
-  .float-btn { width: 45px; height: 45px; border-radius: 50%; border: none; background: var(--bg-card); color: var(--text-main); font-size: 1.2rem; cursor: pointer; }
-  
+  .floating-controls { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; background: var(--bg-container); padding: 10px 20px; border-radius: 50px; box-shadow: 0 8px 25px rgba(0,0,0,0.4); border: 2px solid var(--container-border); z-index: 1000; }
+  .float-btn { width: 45px; height: 45px; border-radius: 50%; border: none; background: var(--bg-card); color: var(--text-main); font-size: 1.2rem; cursor: pointer; display: flex; justify-content: center; align-items: center; transition: 0.2s; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+  .float-btn:hover { transform: translateY(-3px); background: var(--num-bg); color: var(--num-text); }
+
   /* بوصلة القبلة */
-  #qiblaBtn { position: fixed; bottom: 20px; right: 20px; width: 55px; height: 55px; border-radius: 50%; background: var(--num-bg); color: var(--num-text); border: 2px solid var(--container-border); cursor: pointer; font-size: 26px; z-index: 1001; display: flex; align-items: center; justify-content: center; }
-  .qibla-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 3000; align-items: center; justify-content: center; }
+  #qiblaBtn { position: fixed; bottom: 20px; right: 20px; width: 55px; height: 55px; border-radius: 50%; background: var(--num-bg); color: var(--num-text); border: 2px solid var(--container-border); cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.3); font-size: 26px; z-index: 1001; display: flex; align-items: center; justify-content: center; transition: transform 0.2s; }
+  #qiblaBtn:hover { transform: scale(1.1); }
+  .qibla-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 3000; align-items: center; justify-content: center; backdrop-filter: blur(4px); }
   .qibla-modal.show { display: flex; }
-  .qibla-content { background: var(--bg-container); color: var(--text-main); padding: 25px; border-radius: 20px; max-width: 380px; width: 90%; text-align: center; border: 2px solid var(--container-border); position: relative;}
-  .close-qibla { position: absolute; top: 10px; left: 15px; font-size: 28px; cursor: pointer; }
+  .qibla-content { background: var(--bg-container); color: var(--text-main); padding: 25px; border-radius: 20px; max-width: 380px; width: 90%; text-align: center; border: 2px solid var(--container-border); position: relative; box-shadow: 0 10px 30px rgba(0,0,0,0.4); }
+  .close-qibla { position: absolute; top: 10px; left: 15px; font-size: 28px; cursor: pointer; color: var(--text-main); }
   .compass-container { margin: 20px auto; width: 220px; height: 220px; position: relative; }
-  .compass-ring { width: 100%; height: 100%; border-radius: 50%; border: 4px solid var(--border-color); background: var(--bg-card); position: relative; }
-  .dir { position: absolute; font-weight: bold; color: var(--text-main); }
+  .compass-ring { width: 100%; height: 100%; border-radius: 50%; border: 4px solid var(--border-color); background: var(--bg-card); position: relative; box-shadow: inset 0 0 20px rgba(0,0,0,0.1); }
+  .dir { position: absolute; font-weight: bold; color: var(--text-main); font-size: 1.1rem; }
   .north { top: 5px; left: 50%; transform: translateX(-50%); } .south { bottom: 5px; left: 50%; transform: translateX(-50%); }
   .east { right: 5px; top: 50%; transform: translateY(-50%); } .west { left: 5px; top: 50%; transform: translateY(-50%); }
   .needle { position: absolute; top: 50%; left: 50%; width: 0; height: 0; transform-origin: center center; transition: transform 0.1s linear; }
-  .arrow-up { position: absolute; top: -95px; left: -15px; font-size: 30px; } .arrow-line { position: absolute; top: -65px; left: -2px; width: 4px; height: 65px; background: var(--num-bg); }
+  .arrow-up { position: absolute; top: -95px; left: -15px; font-size: 30px; width: 30px; text-align: center; } .arrow-line { position: absolute; top: -65px; left: -2px; width: 4px; height: 65px; background: var(--num-bg); border-radius: 2px; }
   .compass-center { position: absolute; top: 50%; left: 50%; width: 16px; height: 16px; background: var(--num-bg); border-radius: 50%; transform: translate(-50%, -50%); border: 2px solid var(--text-main); }
-  
-  /* باقي التنسيقات */
-  .header { background: var(--header-bg); padding: 25px 20px; text-align: center; border-bottom: 4px solid var(--countdown-bg); }
-  .header h1 { color: var(--header-text); } .header p { color: var(--header-sub); margin-top: 6px; }
+  .qibla-info { font-size: 1.1rem; margin-top: 10px; font-weight: 700; }
+
+  /* الهيدر والعدادات */
+  .header { background: var(--header-bg); padding: 25px 20px; text-align: center; position: relative; border-bottom: 4px solid var(--countdown-bg); }
+  .header h1 { color: var(--header-text); font-size: clamp(1.4rem, 4vw, 1.9rem); font-weight: 700; }
+  .header p { color: var(--header-sub); font-size: clamp(0.8rem, 2.5vw, 0.95rem); margin-top: 6px; font-weight: 600; }
   .countdown-panel { display: flex; flex-direction: column; gap: 10px; padding: 15px 20px; background: var(--bg-card); border-bottom: 2px solid var(--border-color); }
-  .countdown-box { background: var(--countdown-bg); color: var(--countdown-text); padding: 10px 15px; border-radius: 12px; display: flex; justify-content: space-between; font-weight: bold; }
+  .countdown-box { background: var(--countdown-bg); color: var(--countdown-text); padding: 10px 15px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; font-weight: bold; box-shadow: 0 4px 10px rgba(0,0,0,0.1); font-size: clamp(0.85rem, 2.5vw, 1rem); }
+  .countdown-box span { font-family: 'Segoe UI', Tahoma, sans-serif; font-size: clamp(1rem, 3vw, 1.2rem); letter-spacing: 1px; }
+
+  /* معلومات الصلاة */
   .info-panel { background: var(--prayer-bg); border-bottom: 2px solid var(--container-border); padding: 20px; text-align: center; }
-  .live-clock { font-size: 2rem; font-weight: 700; color: var(--text-latin); }
-  .current-dates { color: var(--text-main); margin: 10px 0; }
-  .location-text { font-size: 0.9rem; background: var(--bg-card); display: inline-block; padding: 5px 15px; border-radius: 20px; margin-bottom: 15px; }
-  .prayer-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-  .prayer-item { background: var(--prayer-item-bg); padding: 12px 5px; border-radius: 10px; font-weight: 600; }
-  .prayer-item span { display: block; font-size: 1.2rem; color: var(--text-latin); margin-top: 5px; }
+  .live-clock { font-size: 2rem; font-weight: 700; color: var(--text-latin); margin-bottom: 5px; font-family: 'Segoe UI', Tahoma, sans-serif; }
+  .current-dates { font-size: 1rem; color: var(--text-main); font-weight: 600; margin-bottom: 10px; line-height: 1.6; }
+  .current-dates span { color: var(--text-latin); display: block; margin-top: 4px; }
+  .location-text { font-size: 0.9rem; color: var(--text-main); margin-bottom: 15px; font-weight: bold; background: var(--bg-card); display: inline-block; padding: 5px 15px; border-radius: 20px; border: 1px solid var(--border-color); }
+  .prayer-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px; }
+  @media (min-width: 600px) { .prayer-grid { grid-template-columns: repeat(3, 1fr); } }
+  .prayer-item { background: var(--prayer-item-bg); padding: 12px 5px; border-radius: 10px; border: 1px solid var(--border-color); font-size: 0.95rem; font-weight: 600; color: var(--text-main); box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+  .prayer-item span { display: block; font-size: 1.2rem; color: var(--text-latin); margin-top: 5px; font-family: 'Segoe UI', Tahoma, sans-serif; }
+
+  /* العناوين والجداول */
   .section-title { text-align: center; padding: 15px; font-size: 1.2rem; font-weight: 700; color: var(--text-latin); background: var(--bg-card); border-bottom: 2px solid var(--border-color); border-top: 2px solid var(--border-color); }
   .aleppo-panel { padding: 20px; background: var(--bg-container); display: flex; flex-direction: column; gap: 12px; }
-  .aleppo-countdown-box { background: var(--countdown-bg); color: var(--countdown-text); padding: 12px 18px; border-radius: 14px; display: flex; justify-content: space-between; font-weight: bold; }
-  .aleppo-table { width: 100%; border-collapse: collapse; background: var(--bg-card); border-radius: 16px; overflow: hidden; }
-  .aleppo-table th, .aleppo-table td { padding: 12px; text-align: center; border-bottom: 1px solid var(--border-color); }
-  .aleppo-table th { background: var(--header-bg); color: var(--header-text); }
-  .aleppo-table tr.next-prayer-row { background: var(--num-bg) !important; color: var(--num-text) !important; }
-  .events-list { padding: 20px; display: flex; flex-direction: column; gap: 12px; }
-  .event-card { background: var(--bg-card); padding: 15px; border-radius: 16px; display: flex; gap: 15px; }
-  .months { padding: 20px; display: grid; grid-template-columns: 1fr; gap: 12px; }
-  .month-card { background: var(--bg-card); padding: 15px; border-radius: 16px; display: flex; align-items: center; gap: 15px; }
-  .number { background: var(--num-bg); color: var(--num-text); width: 46px; height: 46px; display: flex; justify-content: center; align-items: center; border-radius: 12px; font-weight: 700; }
-  .footer { text-align: center; padding: 14px; background: var(--footer-bg); color: var(--footer-text); }
+  .aleppo-countdown-box { background: var(--countdown-bg); color: var(--countdown-text); padding: 12px 18px; border-radius: 14px; display: flex; justify-content: space-between; align-items: center; font-weight: bold; box-shadow: 0 4px 12px rgba(0,0,0,0.15); font-size: clamp(0.9rem, 2.8vw, 1.05rem); border: 2px solid var(--container-border); }
+  .aleppo-table { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--bg-card); border-radius: 16px; overflow: hidden; border: 1.5px solid var(--border-color); }
+  .aleppo-table thead th { background: var(--header-bg); color: var(--header-text); padding: 12px 10px; font-size: clamp(0.85rem, 2.5vw, 1rem); font-weight: 700; border-bottom: 2px solid var(--container-border); }
+  .aleppo-table tbody td { padding: 11px 10px; text-align: center; font-size: clamp(0.9rem, 2.6vw, 1.05rem); font-weight: 600; color: var(--text-main); border-bottom: 1px solid var(--border-color); }
+  .aleppo-table tbody tr:last-child td { border-bottom: none; }
+  .aleppo-table tbody tr:nth-child(even) { background: var(--prayer-bg); }
+  .aleppo-table tbody td.time-cell { font-family: 'Segoe UI', Tahoma, sans-serif; color: var(--text-latin); font-weight: 700; }
+  .aleppo-table tbody tr.next-prayer-row { background: var(--num-bg) !important; }
+  .aleppo-table tbody tr.next-prayer-row td { color: var(--num-text) !important; font-weight: 800; }
+
+  /* المناسبات والأشهر */
+  .events-list { padding: 20px; display: flex; flex-direction: column; gap: 12px; background: var(--bg-container); }
+  .event-card { display: flex; align-items: center; background: var(--bg-card); border-radius: 16px; padding: 15px; border: 1.5px solid var(--border-color); }
+  .event-icon { font-size: 1.8rem; margin-left: 15px; background: var(--prayer-bg); width: 50px; height: 50px; display: flex; justify-content: center; align-items: center; border-radius: 50%; border: 1px solid var(--border-color); flex-shrink: 0; }
+  .event-info { flex: 1; } .event-name { font-size: 1.1rem; font-weight: bold; color: var(--text-main); margin-bottom: 4px; } .event-date { font-size: 0.85rem; color: var(--text-latin); font-weight: 600; line-height: 1.4; }
+  .months { padding: 20px; display: grid; grid-template-columns: 1fr; gap: 12px; background: var(--bg-container); }
+  .month-card { display: flex; align-items: center; background: var(--bg-card); border-radius: 16px; padding: 14px 18px; border: 1.5px solid var(--border-color); }
+  .number { flex-shrink: 0; width: 46px; height: 46px; display: flex; justify-content: center; align-items: center; background: var(--num-bg); color: var(--num-text); font-size: 1.2rem; font-weight: 700; border-radius: 12px; border: 1.5px solid var(--num-border); }
+  .month-name { flex: 1; margin-right: 16px; font-size: clamp(1rem, 3vw, 1.15rem); color: var(--text-main); font-weight: 700; }
+  .month-name small { display: block; font-size: 0.72rem; color: var(--text-latin); font-weight: 600; margin-top: 3px; }
+  @media (min-width: 640px) { .months { grid-template-columns: 1fr 1fr; gap: 14px; } .events-list { display: grid; grid-template-columns: 1fr 1fr; } }
+
+  /* الفوتر */
+  .footer { text-align: center; padding: 14px; background: var(--footer-bg); color: var(--footer-text); font-size: 0.78rem; font-weight: 600; border-top: 2px solid var(--container-border); }
 </style>
 </head>
 <body>
@@ -81,7 +105,8 @@
           <div class="compass-center"></div>
         </div>
       </div>
-      <p>زاوية القبلة: <span id="qiblaAngle">--</span>°</p>
+      <p class="qibla-info">زاوية القبلة: <span id="qiblaAngle">--</span>°</p>
+      <p style="font-size:0.8rem; opacity:0.7;">قم بتدوير هاتفك حتى يشير السهم 🕋 للأعلى</p>
     </div>
   </div>
 
@@ -92,11 +117,13 @@
       <p>أوقات الصلاة • المناسبات • الأشهر</p>
     </div>
 
+    <!-- العد التنازلي -->
     <div class="countdown-panel">
       <div class="countdown-box" id="prayerCountdownBox"><span>⏳ متبقي على الصلاة القادمة:</span><span id="prayerCountdown">--:--:--</span></div>
       <div class="countdown-box" id="ramadanCountdownBox"><span>🌙 رمضان:</span><span id="ramadanCountdown">جاري الحساب...</span></div>
     </div>
 
+    <!-- معلومات الصلاة -->
     <div class="info-panel">
       <div class="live-clock" id="liveClock">--:--:--</div>
       <div class="current-dates" id="dateContainer">جاري تحميل التاريخ...</div>
@@ -104,6 +131,7 @@
       <div class="prayer-grid" id="prayerGrid"></div>
     </div>
 
+    <!-- جدول حلب -->
     <div class="section-title">🕌 مواقيت الصلاة في مدينة حلب</div>
     <div class="aleppo-panel">
       <div class="aleppo-countdown-box"><span id="aleppoCountdownLabel">⏳ متبقي على الأذان القادم:</span><span id="aleppoCountdown">--:--:--</span></div>
@@ -113,9 +141,11 @@
       </table>
     </div>
 
+    <!-- المناسبات -->
     <div class="section-title">المناسبات الدينية</div>
     <div class="events-list" id="eventsList"></div>
 
+    <!-- الأشهر الهجرية -->
     <div class="section-title">الأشهر الهجرية</div>
     <div class="months">
       <div class="month-card"><div class="number">1</div><div class="month-name">محرّم</div></div>
@@ -135,7 +165,7 @@
     <div class="footer">تصميم متجاوب — أوقات صلاة دقيقة</div>
   </div>
 
-  <!-- الأزرار السفلية (التي تظهر كأسهم في صورتك) -->
+  <!-- الأزرار السفلية -->
   <div class="floating-controls">
     <button class="float-btn" title="رفع">⬆️</button>
     <button class="float-btn" title="خفض">⬇️</button>
@@ -145,11 +175,10 @@
   </div>
 
   <script>
-    // --- 1. كود بوصلة القبلة المحسّن ---
+    // --- 1. بوصلة القبلة ---
     (function() {
       const KAABA_LAT = 21.4225, KAABA_LON = 39.8262;
       let qiblaAngle = 0, currentHeading = 0, orientationHandler = null;
-
       function calculateQiblaAngle(lat, lon) {
         const phiK = KAABA_LAT * Math.PI / 180.0, lambdaK = KAABA_LON * Math.PI / 180.0;
         const phi = lat * Math.PI / 180.0, lambda = lon * Math.PI / 180.0;
@@ -157,51 +186,31 @@
         const x = Math.cos(phi) * Math.tan(phiK) - Math.sin(phi) * Math.cos(lambdaK - lambda);
         return (Math.atan2(y, x) * 180.0 / Math.PI + 360) % 360;
       }
-
-      function renderNeedle() {
-        const needle = document.getElementById('qiblaNeedle');
-        if (needle) needle.style.transform = `rotate(${qiblaAngle - currentHeading}deg)`;
-      }
-
-      function updateCompass(lat, lon) {
-        qiblaAngle = calculateQiblaAngle(lat, lon);
-        document.getElementById('qiblaAngle').textContent = qiblaAngle.toFixed(1);
-        renderNeedle();
-      }
-
+      function renderNeedle() { const n = document.getElementById('qiblaNeedle'); if (n) n.style.transform = `rotate(${qiblaAngle - currentHeading}deg)`; }
+      function updateCompass(lat, lon) { qiblaAngle = calculateQiblaAngle(lat, lon); document.getElementById('qiblaAngle').textContent = qiblaAngle.toFixed(1); renderNeedle(); }
       function startOrientation() {
         if (orientationHandler) return;
         orientationHandler = (event) => {
-          let heading = null;
-          if (typeof event.webkitCompassHeading === 'number') heading = event.webkitCompassHeading;
-          else if (typeof event.alpha === 'number') heading = 360 - event.alpha;
+          let heading = typeof event.webkitCompassHeading === 'number' ? event.webkitCompassHeading : (typeof event.alpha === 'number' ? 360 - event.alpha : null);
           if (heading !== null) { currentHeading = heading; renderNeedle(); }
         };
         window.addEventListener('deviceorientationabsolute', orientationHandler, true);
         window.addEventListener('deviceorientation', orientationHandler, true);
-        if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
-          DeviceOrientationEvent.requestPermission().catch(() => {});
-        }
+        if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') DeviceOrientationEvent.requestPermission().catch(()=>{});
       }
-
       window.addEventListener('load', () => {
         const btn = document.getElementById('qiblaBtn'), modal = document.getElementById('qiblaModal'), close = document.querySelector('.close-qibla');
-        if (!btn || !modal) return;
         btn.addEventListener('click', () => {
           modal.classList.add('show'); startOrientation();
-          if (navigator.geolocation) {
-            navigator.geolocation.getCurrentPosition(
-              (pos) => updateCompass(pos.coords.latitude, pos.coords.longitude),
-              () => updateCompass(41.0082, 28.9784), { enableHighAccuracy: true, timeout: 5000 }
-            );
-          } else updateCompass(41.0082, 28.9784);
+          if (navigator.geolocation) navigator.geolocation.getCurrentPosition((pos) => updateCompass(pos.coords.latitude, pos.coords.longitude), () => updateCompass(41.0082, 28.9784), { enableHighAccuracy: true, timeout: 5000 });
+          else updateCompass(41.0082, 28.9784);
         });
         close.addEventListener('click', () => modal.classList.remove('show'));
         modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('show'); });
       });
     })();
 
-    // --- 2. التقويم (يعمل فوراً بدون إنترنت) ---
+    // --- 2. الوقت والتاريخ (فوري بدون إنترنت) ---
     function updateDateTime() {
       const now = new Date();
       document.getElementById('liveClock').textContent = now.toLocaleTimeString('en-GB');
@@ -213,10 +222,10 @@
     }
     updateDateTime(); setInterval(updateDateTime, 1000);
 
-    // --- 3. جلب أوقات الصلاة (إذا فشل الإنترنت سيعرض إشعار) ---
+    // --- 3. جلب أوقات الصلاة والعدادات ---
     const prayerGrid = document.getElementById('prayerGrid');
     const locationText = document.getElementById('locationText');
-    let todayPrayerTimes = null;
+    let todayPrayerTimes = null, tomorrowFajrTime = null;
 
     async function fetchPrayerTimes(lat, lon) {
       const date = new Date();
@@ -224,28 +233,58 @@
       try {
         locationText.textContent = '📍 جاري جلب المواقيت...'; locationText.style.display = 'inline-block';
         const res = await fetch(`https://api.aladhan.com/v1/timings/${formattedDate}?latitude=${lat}&longitude=${lon}&method=3`);
-        if (!res.ok) throw new Error('خطأ في الشبكة');
         const data = await res.json();
-        
         todayPrayerTimes = data.data.timings;
         locationText.textContent = `📍 إحداثيات موقعك (${Number(lat).toFixed(2)}, ${Number(lon).toFixed(2)})`;
         
         const prayers = [{ name: 'الفجر', key: 'Fajr' }, { name: 'الشروق', key: 'Sunrise' }, { name: 'الظهر', key: 'Dhuhr' }, { name: 'العصر', key: 'Asr' }, { name: 'المغرب', key: 'Maghrib' }, { name: 'العشاء', key: 'Isha' }];
         prayerGrid.innerHTML = prayers.map(p => `<div class="prayer-item">${p.name} <span>${todayPrayerTimes[p.key].split(' ')[0]}</span></div>`).join('');
+        
+        // جلب فجر الغد للعداد التنازلي
+        const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
+        const tomDate = `${String(tomorrow.getDate()).padStart(2, '0')}-${String(tomorrow.getMonth() + 1).padStart(2, '0')}-${tomorrow.getFullYear()}`;
+        const res2 = await fetch(`https://api.aladhan.com/v1/timings/${tomDate}?latitude=${lat}&longitude=${lon}&method=3`);
+        const data2 = await res2.json();
+        tomorrowFajrTime = data2.data.timings.Fajr;
+        
+        updateMainCountdown(); // تشغيل العداد فوراً بعد جلب البيانات
       } catch (err) {
         locationText.textContent = '⚠️ تعذر الاتصال بالإنترنت لجلب المواقيت';
         prayerGrid.innerHTML = `<div class="prayer-item" style="grid-column: 1/-1;">لا يتوفر اتصال بالشبكة حالياً</div>`;
       }
     }
 
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        (pos) => fetchPrayerTimes(pos.coords.latitude, pos.coords.longitude),
-        () => fetchPrayerTimes(36.2021, 37.1343) // افتراضي حلب
-      );
-    } else fetchPrayerTimes(36.2021, 37.1343);
+    function updateMainCountdown() {
+      const now = new Date();
+      if (todayPrayerTimes) {
+        const order = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+        const names = { 'Fajr': 'الفجر', 'Dhuhr': 'الظهر', 'Asr': 'العصر', 'Maghrib': 'المغرب', 'Isha': 'العشاء' };
+        let nextP = null, nextT = null;
+        for (let p of order) {
+          const [h, m] = todayPrayerTimes[p].split(' ')[0].split(':').map(Number);
+          const pDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m, 0);
+          if (pDate > now) { nextP = p; nextT = pDate; break; }
+        }
+        if (!nextP && tomorrowFajrTime) {
+          nextP = 'Fajr';
+          const [h, m] = tomorrowFajrTime.split(' ')[0].split(':').map(Number);
+          nextT = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, h, m, 0);
+        }
+        if (nextP && nextT) {
+          const diff = nextT - now;
+          const h = Math.floor(diff / 3600000), m = Math.floor((diff % 3600000) / 60000), s = Math.floor((diff % 60000) / 1000);
+          document.querySelector('#prayerCountdownBox span:first-child').textContent = `⏳ متبقي على صلاة ${names[nextP]}:`;
+          document.getElementById('prayerCountdown').textContent = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+      }
+    }
+    setInterval(updateMainCountdown, 1000);
 
-    // --- 4. جدول حلب والعد التنازلي ---
+    // تحديد الموقع
+    if (navigator.geolocation) navigator.geolocation.getCurrentPosition((pos) => fetchPrayerTimes(pos.coords.latitude, pos.coords.longitude), () => fetchPrayerTimes(36.2021, 37.1343));
+    else fetchPrayerTimes(36.2021, 37.1343);
+
+    // --- 4. جدول حلب ---
     const ALEPPO_TIMES = { Fajr: "05:56", Sunrise: "07:31", Dhuhr: "12:23", Asr: "14:59", Maghrib: "17:17", Isha: "18:47" };
     function renderAleppoTable() {
       const tbody = document.getElementById('aleppoTbody'); const now = new Date();
@@ -258,7 +297,6 @@
         if (pTime > now) { nextKey = p.key; nextTime = pTime; break; }
       }
       tbody.innerHTML = prayers.map(p => `<tr class="${p.key === nextKey ? 'next-prayer-row' : ''}"><td>${p.name}</td><td>${ALEPPO_TIMES[p.key]}</td></tr>`).join('');
-      
       if (nextTime) {
         const diff = nextTime - now;
         const h = Math.floor(diff / 3600000), m = Math.floor((diff % 3600000) / 60000), s = Math.floor((diff % 60000) / 1000);
