@@ -47,6 +47,7 @@
     align-items: flex-start;
     padding: 20px;
     padding-top: 40px;
+    padding-bottom: 100px; /* مساحة للأزرار السفلية */
     overflow-x: hidden;
   }
 
@@ -357,6 +358,62 @@
   /* --- توست --- */
   .toast-notification { position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-150%); background: var(--countdown-bg); color: var(--countdown-text); padding: 15px 25px; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.3); border: 2px solid var(--container-border); font-weight: bold; font-size: 1rem; z-index: 3000; transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55), opacity 0.5s ease; opacity: 0; display: flex; align-items: center; gap: 10px; text-align: center; pointer-events: none; }
   .toast-notification.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+  /* ========================================== */
+  /* بوصلة القبلة */
+  /* ========================================== */
+  #qiblaBtn {
+    position: fixed; bottom: 20px; right: 20px; width: 55px; height: 55px;
+    border-radius: 50%; background: var(--num-bg); color: var(--num-text); border: 2px solid var(--container-border);
+    cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.3); font-size: 26px;
+    z-index: 1001; display: flex; align-items: center; justify-content: center;
+    transition: transform 0.2s;
+  }
+  #qiblaBtn:hover { transform: scale(1.1); }
+
+  .qibla-modal {
+    display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.7); z-index: 3000; align-items: center; justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+  .qibla-modal.show { display: flex; }
+
+  .qibla-content {
+    background: var(--bg-container); color: var(--text-main); padding: 25px; border-radius: 20px;
+    max-width: 380px; width: 90%; text-align: center; position: relative;
+    border: 2px solid var(--container-border); box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+  }
+  .close-qibla {
+    position: absolute; top: 10px; left: 15px; font-size: 28px; cursor: pointer; color: var(--text-main);
+  }
+  .compass-container { margin: 20px auto; width: 220px; height: 220px; position: relative; }
+  .compass-ring {
+    width: 100%; height: 100%; border-radius: 50%; border: 4px solid var(--border-color);
+    background: var(--bg-card);
+    position: relative; box-shadow: inset 0 0 20px rgba(0,0,0,0.1);
+  }
+  .dir { position: absolute; font-weight: bold; color: var(--text-main); font-size: 1.1rem; }
+  .north { top: 5px; left: 50%; transform: translateX(-50%); }
+  .south { bottom: 5px; left: 50%; transform: translateX(-50%); }
+  .east { right: 5px; top: 50%; transform: translateY(-50%); }
+  .west { left: 5px; top: 50%; transform: translateY(-50%); }
+  .needle {
+    position: absolute; top: 50%; left: 50%; width: 0; height: 0;
+    transform-origin: center center; transition: transform 0.1s linear;
+  }
+  .arrow-up {
+    position: absolute; top: -95px; left: -15px; font-size: 30px; width: 30px; text-align: center;
+  }
+  .arrow-line {
+    position: absolute; top: -65px; left: -2px; width: 4px; height: 65px;
+    background: var(--num-bg); border-radius: 2px;
+  }
+  .compass-center {
+    position: absolute; top: 50%; left: 50%; width: 16px; height: 16px;
+    background: var(--num-bg); border-radius: 50%; transform: translate(-50%, -50%);
+    border: 2px solid var(--text-main);
+  }
+  .qibla-info { font-size: 1.1rem; margin-top: 10px; font-weight: 700; }
 </style>
 </head>
 <body>
@@ -472,13 +529,40 @@
     <div class="footer">تصميم متجاوب — أوقات صلاة دقيقة</div>
   </div>
 
-  <!-- أزرار التحكم العائمة -->
+  <!-- أزرار التحكم العائمة (الأسهم السفلية) -->
   <div class="floating-controls">
     <button class="float-btn" title="رفع">⬆️</button>
     <button class="float-btn" title="خفض">⬇️</button>
     <button class="float-btn" title="السابق">⬅️</button>
     <button class="float-btn" title="التالي">➡️</button>
     <button class="float-btn" title="إضافة">ℹ️</button>
+  </div>
+
+  <!-- زر بوصلة القبلة العائم -->
+  <button id="qiblaBtn" title="بوصلة القبلة">🧭</button>
+
+  <!-- نافذة بوصلة القبلة -->
+  <div id="qiblaModal" class="qibla-modal">
+    <div class="qibla-content">
+      <span class="close-qibla">&times;</span>
+      <h2>🧭 بوصلة القبلة</h2>
+      <p class="qibla-subtitle">اتجاه القبلة من موقعك الحالي</p>
+      <div class="compass-container">
+        <div class="compass-ring">
+          <span class="dir north">ش</span>
+          <span class="dir east">ق</span>
+          <span class="dir south">ج</span>
+          <span class="dir west">غ</span>
+          <div class="needle" id="qiblaNeedle">
+            <div class="arrow-up">🕋</div>
+            <div class="arrow-line"></div>
+          </div>
+          <div class="compass-center"></div>
+        </div>
+      </div>
+      <p class="qibla-info">زاوية القبلة: <span id="qiblaAngle">--</span>°</p>
+      <p class="qibla-info" style="font-size:0.8rem; opacity:0.7;">قم بتدوير هاتفك حتى يشير السهم 🕋 للأعلى</p>
+    </div>
   </div>
 
   <script>
@@ -957,6 +1041,87 @@
     }
     renderAleppoTable();
     setInterval(() => { if (aleppoNextKey && aleppoNextTime) updateAleppoCountdown(); }, 1000);
+
+    // --- كود بوصلة القبلة المحسّن ---
+    (function() {
+      const KAABA_LAT = 21.4225;
+      const KAABA_LON = 39.8262;
+      let qiblaAngle = 0;
+      let currentHeading = 0;
+      let orientationHandler = null;
+
+      function calculateQiblaAngle(lat, lon) {
+        const phiK = KAABA_LAT * Math.PI / 180.0;
+        const lambdaK = KAABA_LON * Math.PI / 180.0;
+        const phi = lat * Math.PI / 180.0;
+        const lambda = lon * Math.PI / 180.0;
+        const y = Math.sin(lambdaK - lambda);
+        const x = Math.cos(phi) * Math.tan(phiK) - Math.sin(phi) * Math.cos(lambdaK - lambda);
+        let angle = Math.atan2(y, x) * 180.0 / Math.PI;
+        return (angle + 360) % 360;
+      }
+
+      function renderNeedle() {
+        const needle = document.getElementById('qiblaNeedle');
+        if (!needle) return;
+        needle.style.transform = `rotate(${qiblaAngle - currentHeading}deg)`;
+      }
+
+      function updateCompass(lat, lon) {
+        qiblaAngle = calculateQiblaAngle(lat, lon);
+        document.getElementById('qiblaAngle').textContent = qiblaAngle.toFixed(1);
+        renderNeedle();
+      }
+
+      function startOrientation() {
+        if (orientationHandler) return;
+        orientationHandler = function(event) {
+          let heading = null;
+          if (typeof event.webkitCompassHeading === 'number') {
+            heading = event.webkitCompassHeading;
+          } else if (typeof event.alpha === 'number') {
+            heading = 360 - event.alpha;
+          }
+          if (heading !== null) {
+            currentHeading = heading;
+            renderNeedle();
+          }
+        };
+        window.addEventListener('deviceorientationabsolute', orientationHandler, true);
+        window.addEventListener('deviceorientation', orientationHandler, true);
+
+        if (typeof DeviceOrientationEvent !== 'undefined' &&
+            typeof DeviceOrientationEvent.requestPermission === 'function') {
+          DeviceOrientationEvent.requestPermission()
+            .then((state) => { if (state !== 'granted') console.warn('لم يُسمح بمستشعر الاتجاه.'); })
+            .catch(() => {});
+        }
+      }
+
+      window.addEventListener('load', () => {
+        const qiblaBtn = document.getElementById('qiblaBtn');
+        const modal = document.getElementById('qiblaModal');
+        const closeBtn = document.querySelector('.close-qibla');
+        if (!qiblaBtn || !modal) return;
+
+        qiblaBtn.addEventListener('click', () => {
+          modal.classList.add('show');
+          startOrientation();
+          if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+              (pos) => updateCompass(pos.coords.latitude, pos.coords.longitude),
+              () => { console.warn('استخدام إسطنبول كافتراضي.'); updateCompass(41.0082, 28.9784); },
+              { enableHighAccuracy: true, timeout: 5000 }
+            );
+          } else {
+            updateCompass(41.0082, 28.9784);
+          }
+        });
+
+        closeBtn.addEventListener('click', () => modal.classList.remove('show'));
+        modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('show'); });
+      });
+    })();
   </script>
 </body>
 </html>
