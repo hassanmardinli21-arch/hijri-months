@@ -51,16 +51,16 @@
   .prayer-item span { display: block; font-size: 1.2rem; color: var(--text-latin); margin-top: 5px; font-family: 'Segoe UI', Tahoma, sans-serif; }
 
   .section-title { text-align: center; padding: 15px; font-size: 1.2rem; font-weight: 700; color: var(--text-latin); background: var(--bg-card); border-bottom: 2px solid var(--border-color); border-top: 2px solid var(--border-color); }
-  .aleppo-panel { padding: 20px; background: var(--bg-container); display: flex; flex-direction: column; gap: 12px; }
-  .aleppo-countdown-box { background: var(--countdown-bg); color: var(--countdown-text); padding: 12px 18px; border-radius: 14px; display: flex; justify-content: space-between; align-items: center; font-weight: bold; box-shadow: 0 4px 12px rgba(0,0,0,0.15); font-size: clamp(0.9rem, 2.8vw, 1.05rem); border: 2px solid var(--container-border); }
-  .aleppo-table { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--bg-card); border-radius: 16px; overflow: hidden; border: 1.5px solid var(--border-color); }
-  .aleppo-table thead th { background: var(--header-bg); color: var(--header-text); padding: 12px 10px; font-size: clamp(0.85rem, 2.5vw, 1rem); font-weight: 700; border-bottom: 2px solid var(--container-border); }
-  .aleppo-table tbody td { padding: 11px 10px; text-align: center; font-size: clamp(0.9rem, 2.6vw, 1.05rem); font-weight: 600; color: var(--text-main); border-bottom: 1px solid var(--border-color); }
-  .aleppo-table tbody tr:last-child td { border-bottom: none; }
-  .aleppo-table tbody tr:nth-child(even) { background: var(--prayer-bg); }
-  .aleppo-table tbody td.time-cell { font-family: 'Segoe UI', Tahoma, sans-serif; color: var(--text-latin); font-weight: 700; }
-  .aleppo-table tbody tr.next-prayer-row { background: var(--num-bg) !important; }
-  .aleppo-table tbody tr.next-prayer-row td { color: var(--num-text) !important; font-weight: 800; }
+  .aleppo-panel, .user-location-panel { padding: 20px; background: var(--bg-container); display: flex; flex-direction: column; gap: 12px; }
+  .aleppo-countdown-box, .user-countdown-box { background: var(--countdown-bg); color: var(--countdown-text); padding: 12px 18px; border-radius: 14px; display: flex; justify-content: space-between; align-items: center; font-weight: bold; box-shadow: 0 4px 12px rgba(0,0,0,0.15); font-size: clamp(0.9rem, 2.8vw, 1.05rem); border: 2px solid var(--container-border); }
+  .aleppo-table, .user-table { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--bg-card); border-radius: 16px; overflow: hidden; border: 1.5px solid var(--border-color); }
+  .aleppo-table thead th, .user-table thead th { background: var(--header-bg); color: var(--header-text); padding: 12px 10px; font-size: clamp(0.85rem, 2.5vw, 1rem); font-weight: 700; border-bottom: 2px solid var(--container-border); }
+  .aleppo-table tbody td, .user-table tbody td { padding: 11px 10px; text-align: center; font-size: clamp(0.9rem, 2.6vw, 1.05rem); font-weight: 600; color: var(--text-main); border-bottom: 1px solid var(--border-color); }
+  .aleppo-table tbody tr:last-child td, .user-table tbody tr:last-child td { border-bottom: none; }
+  .aleppo-table tbody tr:nth-child(even), .user-table tbody tr:nth-child(even) { background: var(--prayer-bg); }
+  .aleppo-table tbody td.time-cell, .user-table tbody td.time-cell { font-family: 'Segoe UI', Tahoma, sans-serif; color: var(--text-latin); font-weight: 700; }
+  .aleppo-table tbody tr.next-prayer-row, .user-table tbody tr.next-prayer-row { background: var(--num-bg) !important; }
+  .aleppo-table tbody tr.next-prayer-row td, .user-table tbody tr.next-prayer-row td { color: var(--num-text) !important; font-weight: 800; }
   .events-list { padding: 20px; display: flex; flex-direction: column; gap: 12px; background: var(--bg-container); }
   .event-card { display: flex; align-items: center; background: var(--bg-card); border-radius: 16px; padding: 15px; border: 1.5px solid var(--border-color); }
   .event-icon { font-size: 1.8rem; margin-left: 15px; background: var(--prayer-bg); width: 50px; height: 50px; display: flex; justify-content: center; align-items: center; border-radius: 50%; border: 1px solid var(--border-color); flex-shrink: 0; }
@@ -154,6 +154,17 @@
       <div class="prayer-grid" id="prayerGrid"></div>
     </div>
 
+    <!-- قسم توقيت حسب موقعك -->
+    <div class="section-title">📍 توقيت حسب موقعك</div>
+    <div class="user-location-panel">
+      <div class="user-countdown-box"><span id="userCountdownLabel">⏳ متبقي على الأذان القادم (موقعك):</span><span id="userCountdown">--:--:--</span></div>
+      <table class="user-table">
+        <thead><tr><th>الصلاة</th><th>وقت الأذان</th></tr></thead>
+        <tbody id="userTbody"></tbody>
+      </table>
+    </div>
+
+    <!-- جدول حلب -->
     <div class="section-title">🕌 مواقيت الصلاة في مدينة حلب</div>
     <div class="aleppo-panel">
       <div class="aleppo-countdown-box"><span id="aleppoCountdownLabel">⏳ متبقي على الأذان القادم:</span><span id="aleppoCountdown">--:--:--</span></div>
@@ -323,7 +334,14 @@
       return lat >= 35.8 && lat <= 42.2 && lon >= 25.6 && lon <= 44.8;
     }
 
+    // تخزين أوقات الصلاة لموقع المستخدم
+    let userPrayerTimes = null;
+    let userTomorrowFajr = null;
+    let userCityLabel = 'موقعك';
+    let userCoords = { lat: 36.2021, lon: 37.1343 };
+
     async function fetchPrayerTimes(lat, lon) {
+      userCoords = { lat, lon };
       const date = new Date();
       const formattedDate = `${String(date.getDate()).padStart(2, '0')}-${String(date.getMonth() + 1).padStart(2, '0')}-${date.getFullYear()}`;
 
@@ -332,20 +350,22 @@
       const syrianCity = detectSyrianCity(lat, lon);
       if (syrianCity) {
         method = 3;
-        cityLabel = `🇸🇾 ${syrianCity} — رابطة العالم الإسلامي MWL`;
+        cityLabel = `🇸🇾 ${syrianCity}`;
       } else if (isInTurkey(lat, lon)) {
         method = 13;
-        cityLabel = '🇹🇷 تركيا — Diyanet التركية';
+        cityLabel = '🇹🇷 تركيا';
       } else {
         method = 3;
-        cityLabel = `📍 موقعك (${Number(lat).toFixed(2)}, ${Number(lon).toFixed(2)}) — MWL`;
+        cityLabel = `📍 موقعك (${Number(lat).toFixed(2)}, ${Number(lon).toFixed(2)})`;
       }
+      userCityLabel = cityLabel;
 
       try {
         locationText.textContent = '📍 جاري جلب المواقيت...'; locationText.style.display = 'inline-block';
         const res = await fetch(`https://api.aladhan.com/v1/timings/${formattedDate}?latitude=${lat}&longitude=${lon}&method=${method}&school=0`);
         const data = await res.json();
         todayPrayerTimes = data.data.timings;
+        userPrayerTimes = data.data.timings;
         locationText.textContent = `📍 ${cityLabel}`;
 
         const prayers = [{ name: 'الفجر', key: 'Fajr' }, { name: 'الشروق', key: 'Sunrise' }, { name: 'الظهر', key: 'Dhuhr' }, { name: 'العصر', key: 'Asr' }, { name: 'المغرب', key: 'Maghrib' }, { name: 'العشاء', key: 'Isha' }];
@@ -356,13 +376,61 @@
         const res2 = await fetch(`https://api.aladhan.com/v1/timings/${tomDate}?latitude=${lat}&longitude=${lon}&method=${method}&school=0`);
         const data2 = await res2.json();
         tomorrowFajrTime = data2.data.timings.Fajr;
+        userTomorrowFajr = data2.data.timings.Fajr;
 
+        // تحديث جدول موقع المستخدم
+        renderUserTable();
         updateMainCountdown();
       } catch (err) {
         locationText.textContent = '⚠️ تعذر الاتصال بالإنترنت لجلب المواقيت';
         prayerGrid.innerHTML = `<div class="prayer-item" style="grid-column: 1/-1;">لا يتوفر اتصال بالشبكة حالياً</div>`;
       }
     }
+
+    // جدول موقع المستخدم
+    function renderUserTable() {
+      if (!userPrayerTimes) return;
+      const tbody = document.getElementById('userTbody');
+      const now = new Date();
+      const prayers = [
+        { name: 'الفجر', key: 'Fajr' }, { name: 'الشروق', key: 'Sunrise' },
+        { name: 'الظهر', key: 'Dhuhr' }, { name: 'العصر', key: 'Asr' },
+        { name: 'المغرب', key: 'Maghrib' }, { name: 'العشاء', key: 'Isha' }
+      ];
+      const timeMap = {
+        Fajr: userPrayerTimes.Fajr.split(' ')[0],
+        Sunrise: userPrayerTimes.Sunrise.split(' ')[0],
+        Dhuhr: userPrayerTimes.Dhuhr.split(' ')[0],
+        Asr: userPrayerTimes.Asr.split(' ')[0],
+        Maghrib: userPrayerTimes.Maghrib.split(' ')[0],
+        Isha: userPrayerTimes.Isha.split(' ')[0]
+      };
+
+      let nextKey = null, nextTime = null;
+      for (let p of prayers) {
+        if (p.key === 'Sunrise') continue;
+        const [h, m] = timeMap[p.key].split(':').map(Number);
+        const pTime = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m);
+        if (pTime > now) { nextKey = p.key; nextTime = pTime; break; }
+      }
+      if (!nextKey && userTomorrowFajr) {
+        nextKey = 'Fajr';
+        const [h, m] = userTomorrowFajr.split(' ')[0].split(':').map(Number);
+        nextTime = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, h, m);
+      }
+
+      tbody.innerHTML = prayers.map(p =>
+        `<tr class="${p.key === nextKey ? 'next-prayer-row' : ''}"><td>${p.name}</td><td class="time-cell">${timeMap[p.key]}</td></tr>`
+      ).join('');
+
+      if (nextTime) {
+        const diff = nextTime - now;
+        const h = Math.floor(diff / 3600000), m = Math.floor((diff % 3600000) / 60000), s = Math.floor((diff % 60000) / 1000);
+        document.getElementById('userCountdown').textContent = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+        document.getElementById('userCountdownLabel').textContent = `⏳ متبقي على صلاة ${prayers.find(p => p.key === nextKey).name} (${userCityLabel}):`;
+      }
+    }
+    setInterval(renderUserTable, 1000);
 
     function updateMainCountdown() {
       const now = new Date();
