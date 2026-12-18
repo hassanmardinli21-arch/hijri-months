@@ -17,12 +17,10 @@
   * { box-sizing: border-box; margin: 0; padding: 0; transition: background-color 0.3s, color 0.3s; }
   body { font-family: 'Segoe UI', 'Tahoma', sans-serif; background: var(--bg-page); min-height: 100vh; display: flex; justify-content: center; padding: 20px; padding-bottom: 100px; overflow-x: hidden; }
   .container { width: 100%; max-width: 720px; background: var(--bg-container); border-radius: 24px; box-shadow: 0 16px 48px rgba(0,0,0,0.4); overflow: hidden; border: 2px solid var(--container-border); padding-bottom: 20px; position: relative; }
-  
-  /* زر القائمة الجانبية - تم تكبيره وإضافة خلفية له ليكون واضحاً */
+
   .menu-toggle { position: absolute; top: 15px; left: 15px; background: rgba(255, 255, 255, 0.2); color: var(--text-main); border: 2px solid var(--container-border); width: 50px; height: 50px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 1.5rem; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.3); z-index: 100; transition: transform 0.2s, background 0.2s; backdrop-filter: blur(5px); }
   .menu-toggle:hover { transform: scale(1.1); background: rgba(255, 255, 255, 0.4); }
 
-  /* القائمة الجانبية للألوان */
   .sidebar { position: fixed; top: 0; left: -320px; width: 300px; height: 100vh; background: var(--sidebar-bg); border-right: 3px solid var(--sidebar-accent); padding: 20px; overflow-y: auto; z-index: 2000; transition: left 0.3s ease; box-shadow: 5px 0 15px rgba(0,0,0,0.2); color: var(--sidebar-text); }
   .sidebar.open { left: 0; }
   .sidebar-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1999; display: none; }
@@ -35,7 +33,6 @@
   .color-box:hover { transform: scale(1.05); }
   .color-box.active { border-color: #333; box-shadow: 0 0 10px rgba(0,0,0,0.5); }
 
-  /* الهيدر والعدادات */
   .header { background: var(--header-bg); padding: 25px 20px; text-align: center; position: relative; border-bottom: 4px solid var(--countdown-bg); }
   .header h1 { color: var(--header-text); font-size: clamp(1.4rem, 4vw, 1.9rem); font-weight: 700; }
   .header p { color: var(--header-sub); font-size: clamp(0.8rem, 2.5vw, 0.95rem); margin-top: 6px; font-weight: 600; }
@@ -43,7 +40,6 @@
   .countdown-box { background: var(--countdown-bg); color: var(--countdown-text); padding: 10px 15px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; font-weight: bold; box-shadow: 0 4px 10px rgba(0,0,0,0.1); font-size: clamp(0.85rem, 2.5vw, 1rem); }
   .countdown-box span { font-family: 'Segoe UI', Tahoma, sans-serif; font-size: clamp(1rem, 3vw, 1.2rem); letter-spacing: 1px; }
 
-  /* معلومات الصلاة */
   .info-panel { background: var(--prayer-bg); border-bottom: 2px solid var(--container-border); padding: 20px; text-align: center; }
   .live-clock { font-size: 2rem; font-weight: 700; color: var(--text-latin); margin-bottom: 5px; font-family: 'Segoe UI', Tahoma, sans-serif; }
   .current-dates { font-size: 1rem; color: var(--text-main); font-weight: 600; margin-bottom: 10px; line-height: 1.6; }
@@ -54,7 +50,6 @@
   .prayer-item { background: var(--prayer-item-bg); padding: 12px 5px; border-radius: 10px; border: 1px solid var(--border-color); font-size: 0.95rem; font-weight: 600; color: var(--text-main); box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
   .prayer-item span { display: block; font-size: 1.2rem; color: var(--text-latin); margin-top: 5px; font-family: 'Segoe UI', Tahoma, sans-serif; }
 
-  /* الجدول والمناسبات */
   .section-title { text-align: center; padding: 15px; font-size: 1.2rem; font-weight: 700; color: var(--text-latin); background: var(--bg-card); border-bottom: 2px solid var(--border-color); border-top: 2px solid var(--border-color); }
   .aleppo-panel { padding: 20px; background: var(--bg-container); display: flex; flex-direction: column; gap: 12px; }
   .aleppo-countdown-box { background: var(--countdown-bg); color: var(--countdown-text); padding: 12px 18px; border-radius: 14px; display: flex; justify-content: space-between; align-items: center; font-weight: bold; box-shadow: 0 4px 12px rgba(0,0,0,0.15); font-size: clamp(0.9rem, 2.8vw, 1.05rem); border: 2px solid var(--container-border); }
@@ -77,10 +72,8 @@
   .month-name small { display: block; font-size: 0.72rem; color: var(--text-latin); font-weight: 600; margin-top: 3px; }
   @media (min-width: 640px) { .months { grid-template-columns: 1fr 1fr; gap: 14px; } .events-list { display: grid; grid-template-columns: 1fr 1fr; } }
 
-  /* الفوتر */
   .footer { text-align: center; padding: 14px; background: var(--footer-bg); color: var(--footer-text); font-size: 0.78rem; font-weight: 600; border-top: 2px solid var(--container-border); }
 
-  /* بوصلة القبلة */
   #qiblaBtn { position: fixed; bottom: 20px; right: 20px; width: 55px; height: 55px; border-radius: 50%; background: var(--num-bg); color: var(--num-text); border: 2px solid var(--container-border); cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.3); font-size: 26px; z-index: 1001; display: flex; align-items: center; justify-content: center; transition: transform 0.2s; }
   #qiblaBtn:hover { transform: scale(1.1); }
   .qibla-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 3000; align-items: center; justify-content: center; backdrop-filter: blur(4px); }
@@ -97,7 +90,6 @@
   .compass-center { position: absolute; top: 50%; left: 50%; width: 16px; height: 16px; background: var(--num-bg); border-radius: 50%; transform: translate(-50%, -50%); border: 2px solid var(--text-main); }
   .qibla-info { font-size: 1.1rem; margin-top: 10px; font-weight: 700; }
 
-  /* أزرار التحكم العائمة (التي تظهر كأسهم) */
   .floating-controls { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; background: var(--bg-container); padding: 10px 20px; border-radius: 50px; box-shadow: 0 8px 25px rgba(0,0,0,0.4); border: 2px solid var(--container-border); z-index: 1000; }
   .float-btn { width: 45px; height: 45px; border-radius: 50%; border: none; background: var(--bg-card); color: var(--text-main); font-size: 1.2rem; cursor: pointer; display: flex; justify-content: center; align-items: center; transition: 0.2s; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
   .float-btn:hover { transform: translateY(-3px); background: var(--num-bg); color: var(--num-text); }
@@ -105,7 +97,6 @@
 </head>
 <body>
 
-  <!-- القائمة الجانبية للألوان -->
   <div class="sidebar-overlay" id="sidebarOverlay"></div>
   <div class="sidebar" id="sidebar">
     <div class="sidebar-header">
@@ -125,10 +116,8 @@
     </div>
   </div>
 
-  <!-- زر بوصلة القبلة -->
   <button id="qiblaBtn" title="بوصلة القبلة">🧭</button>
 
-  <!-- نافذة بوصلة القبلة -->
   <div id="qiblaModal" class="qibla-modal">
     <div class="qibla-content">
       <span class="close-qibla">&times;</span>
@@ -145,23 +134,19 @@
     </div>
   </div>
 
-  <!-- الحاوية الرئيسية -->
   <div class="container">
-    <!-- زر الألوان أصبح الآن واضحاً جداً في الزاوية اليسرى العلوية -->
     <button class="menu-toggle" id="menuToggle" aria-label="تغيير الألوان">🎨</button>
-    
+
     <div class="header">
       <h1>التقويم الهجري الشامل</h1>
       <p>أوقات الصلاة • المناسبات • الأشهر</p>
     </div>
 
-    <!-- العد التنازلي -->
     <div class="countdown-panel">
       <div class="countdown-box" id="prayerCountdownBox"><span>⏳ متبقي على الصلاة القادمة:</span><span id="prayerCountdown">--:--:--</span></div>
       <div class="countdown-box" id="ramadanCountdownBox"><span>🌙 رمضان:</span><span id="ramadanCountdown">جاري الحساب...</span></div>
     </div>
 
-    <!-- معلومات الصلاة -->
     <div class="info-panel">
       <div class="live-clock" id="liveClock">--:--:--</div>
       <div class="current-dates" id="dateContainer">جاري تحميل التاريخ...</div>
@@ -169,7 +154,6 @@
       <div class="prayer-grid" id="prayerGrid"></div>
     </div>
 
-    <!-- جدول حلب -->
     <div class="section-title">🕌 مواقيت الصلاة في مدينة حلب</div>
     <div class="aleppo-panel">
       <div class="aleppo-countdown-box"><span id="aleppoCountdownLabel">⏳ متبقي على الأذان القادم:</span><span id="aleppoCountdown">--:--:--</span></div>
@@ -179,11 +163,9 @@
       </table>
     </div>
 
-    <!-- المناسبات -->
     <div class="section-title">المناسبات الدينية</div>
     <div class="events-list" id="eventsList"></div>
 
-    <!-- الأشهر الهجرية -->
     <div class="section-title">الأشهر الهجرية</div>
     <div class="months">
       <div class="month-card"><div class="number">1</div><div class="month-name">محرّم</div></div>
@@ -203,7 +185,6 @@
     <div class="footer">تصميم متجاوب — أوقات صلاة دقيقة</div>
   </div>
 
-  <!-- الأزرار السفلية -->
   <div class="floating-controls">
     <button class="float-btn" title="رفع">⬆️</button>
     <button class="float-btn" title="خفض">⬇️</button>
@@ -273,8 +254,8 @@
         const btn = document.getElementById('qiblaBtn'), modal = document.getElementById('qiblaModal'), close = document.querySelector('.close-qibla');
         btn.addEventListener('click', () => {
           modal.classList.add('show'); startOrientation();
-          if (navigator.geolocation) navigator.geolocation.getCurrentPosition((pos) => updateCompass(pos.coords.latitude, pos.coords.longitude), () => updateCompass(41.0082, 28.9784), { enableHighAccuracy: true, timeout: 5000 });
-          else updateCompass(41.0082, 28.9784);
+          if (navigator.geolocation) navigator.geolocation.getCurrentPosition((pos) => updateCompass(pos.coords.latitude, pos.coords.longitude), () => updateCompass(36.2021, 37.1343), { enableHighAccuracy: true, timeout: 5000 });
+          else updateCompass(36.2021, 37.1343);
         });
         close.addEventListener('click', () => modal.classList.remove('show'));
         modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('show'); });
@@ -310,30 +291,74 @@
     }
     updateDateTime(); setInterval(updateDateTime, 1000);
 
-    // --- 5. أوقات الصلاة ---
+    // --- 5. أوقات الصلاة واختيار الطريقة حسب البلد ---
     const prayerGrid = document.getElementById('prayerGrid');
     const locationText = document.getElementById('locationText');
     let todayPrayerTimes = null, tomorrowFajrTime = null;
 
+    // إحداثيات المدن السورية
+    const SYRIAN_CITIES = [
+      { name: 'حلب', lat: 36.2021, lon: 37.1343, radius: 60 },
+      { name: 'دمشق', lat: 33.5138, lon: 36.2765, radius: 50 },
+      { name: 'حمص', lat: 34.7324, lon: 36.7137, radius: 45 },
+      { name: 'حماة', lat: 35.1318, lon: 36.7578, radius: 45 },
+      { name: 'اللاذقية', lat: 35.5317, lon: 35.7901, radius: 45 },
+      { name: 'طرطوس', lat: 34.8890, lon: 35.8866, radius: 40 },
+      { name: 'إدلب', lat: 35.9306, lon: 36.6339, radius: 40 },
+      { name: 'دير الزور', lat: 35.3359, lon: 40.1408, radius: 60 },
+      { name: 'الرقة', lat: 35.9594, lon: 39.0079, radius: 60 }
+    ];
+
+    function distanceKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat/2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon/2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    }
+    function detectSyrianCity(lat, lon) {
+      for (const c of SYRIAN_CITIES) if (distanceKm(lat, lon, c.lat, c.lon) <= c.radius) return c.name;
+      return null;
+    }
+    function isInTurkey(lat, lon) {
+      return lat >= 35.8 && lat <= 42.2 && lon >= 25.6 && lon <= 44.8;
+    }
+
     async function fetchPrayerTimes(lat, lon) {
       const date = new Date();
       const formattedDate = `${String(date.getDate()).padStart(2, '0')}-${String(date.getMonth() + 1).padStart(2, '0')}-${date.getFullYear()}`;
+
+      // تحديد الطريقة واسم المدينة
+      let method = 3; // MWL
+      let cityLabel = '';
+      const syrianCity = detectSyrianCity(lat, lon);
+      if (syrianCity) {
+        method = 3;
+        cityLabel = `🇸🇾 ${syrianCity} — رابطة العالم الإسلامي MWL`;
+      } else if (isInTurkey(lat, lon)) {
+        method = 13; // Diyanet
+        cityLabel = '🇹🇷 تركيا — Diyanet التركية';
+      } else {
+        method = 3;
+        cityLabel = `📍 موقعك (${Number(lat).toFixed(2)}, ${Number(lon).toFixed(2)}) — MWL`;
+      }
+
       try {
         locationText.textContent = '📍 جاري جلب المواقيت...'; locationText.style.display = 'inline-block';
-        const res = await fetch(`https://api.aladhan.com/v1/timings/${formattedDate}?latitude=${lat}&longitude=${lon}&method=3`);
+        const res = await fetch(`https://api.aladhan.com/v1/timings/${formattedDate}?latitude=${lat}&longitude=${lon}&method=${method}&school=0`);
         const data = await res.json();
         todayPrayerTimes = data.data.timings;
-        locationText.textContent = `📍 إحداثيات موقعك (${Number(lat).toFixed(2)}, ${Number(lon).toFixed(2)})`;
-        
+        locationText.textContent = `📍 ${cityLabel}`;
+
         const prayers = [{ name: 'الفجر', key: 'Fajr' }, { name: 'الشروق', key: 'Sunrise' }, { name: 'الظهر', key: 'Dhuhr' }, { name: 'العصر', key: 'Asr' }, { name: 'المغرب', key: 'Maghrib' }, { name: 'العشاء', key: 'Isha' }];
         prayerGrid.innerHTML = prayers.map(p => `<div class="prayer-item">${p.name} <span>${todayPrayerTimes[p.key].split(' ')[0]}</span></div>`).join('');
-        
+
         const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
         const tomDate = `${String(tomorrow.getDate()).padStart(2, '0')}-${String(tomorrow.getMonth() + 1).padStart(2, '0')}-${tomorrow.getFullYear()}`;
-        const res2 = await fetch(`https://api.aladhan.com/v1/timings/${tomDate}?latitude=${lat}&longitude=${lon}&method=3`);
+        const res2 = await fetch(`https://api.aladhan.com/v1/timings/${tomDate}?latitude=${lat}&longitude=${lon}&method=${method}&school=0`);
         const data2 = await res2.json();
         tomorrowFajrTime = data2.data.timings.Fajr;
-        
+
         updateMainCountdown();
       } catch (err) {
         locationText.textContent = '⚠️ تعذر الاتصال بالإنترنت لجلب المواقيت';
@@ -367,29 +392,104 @@
     }
     setInterval(updateMainCountdown, 1000);
 
-    if (navigator.geolocation) navigator.geolocation.getCurrentPosition((pos) => fetchPrayerTimes(pos.coords.latitude, pos.coords.longitude), () => fetchPrayerTimes(36.2021, 37.1343));
-    else fetchPrayerTimes(36.2021, 37.1343);
+    // بدء تحديد الموقع: GPS أولاً، وإن فشل نستخدم حلب كافتراضي
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => fetchPrayerTimes(pos.coords.latitude, pos.coords.longitude),
+        () => fetchPrayerTimes(36.2021, 37.1343),
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    } else {
+      fetchPrayerTimes(36.2021, 37.1343);
+    }
 
-    // --- 6. جدول حلب ---
-    const ALEPPO_TIMES = { Fajr: "05:56", Sunrise: "07:31", Dhuhr: "12:23", Asr: "14:59", Maghrib: "17:17", Isha: "18:47" };
+    // --- 6. جدول حلب (ديناميكي بطريقة MWL) ---
+    let aleppoTimes = null;
+
+    async function fetchAleppoTimes() {
+      const date = new Date();
+      const formattedDate = `${String(date.getDate()).padStart(2, '0')}-${String(date.getMonth() + 1).padStart(2, '0')}-${date.getFullYear()}`;
+      try {
+        const res = await fetch(`https://api.aladhan.com/v1/timings/${formattedDate}?latitude=36.2021&longitude=37.1343&method=3&school=0`);
+        const data = await res.json();
+        const t = data.data.timings;
+        aleppoTimes = {
+          Fajr: t.Fajr.split(' ')[0],
+          Sunrise: t.Sunrise.split(' ')[0],
+          Dhuhr: t.Dhuhr.split(' ')[0],
+          Asr: t.Asr.split(' ')[0],
+          Maghrib: t.Maghrib.split(' ')[0],
+          Isha: t.Isha.split(' ')[0]
+        };
+        renderAleppoTable();
+      } catch (e) {
+        console.warn('تعذر جلب أوقات حلب:', e);
+      }
+    }
+
     function renderAleppoTable() {
-      const tbody = document.getElementById('aleppoTbody'); const now = new Date();
+      if (!aleppoTimes) return;
+      const tbody = document.getElementById('aleppoTbody');
+      const now = new Date();
       const prayers = [{ name: 'الفجر', key: 'Fajr' }, { name: 'الشروق', key: 'Sunrise' }, { name: 'الظهر', key: 'Dhuhr' }, { name: 'العصر', key: 'Asr' }, { name: 'المغرب', key: 'Maghrib' }, { name: 'العشاء', key: 'Isha' }];
       let nextKey = null, nextTime = null;
       for (let p of prayers) {
         if (p.key === 'Sunrise') continue;
-        const [h, m] = ALEPPO_TIMES[p.key].split(':').map(Number);
+        const [h, m] = aleppoTimes[p.key].split(':').map(Number);
         const pTime = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m);
         if (pTime > now) { nextKey = p.key; nextTime = pTime; break; }
       }
-      tbody.innerHTML = prayers.map(p => `<tr class="${p.key === nextKey ? 'next-prayer-row' : ''}"><td>${p.name}</td><td class="time-cell">${ALEPPO_TIMES[p.key]}</td></tr>`).join('');
+      tbody.innerHTML = prayers.map(p => `<tr class="${p.key === nextKey ? 'next-prayer-row' : ''}"><td>${p.name}</td><td class="time-cell">${aleppoTimes[p.key]}</td></tr>`).join('');
       if (nextTime) {
         const diff = nextTime - now;
         const h = Math.floor(diff / 3600000), m = Math.floor((diff % 3600000) / 60000), s = Math.floor((diff % 60000) / 1000);
         document.getElementById('aleppoCountdown').textContent = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
       }
     }
-    renderAleppoTable(); setInterval(renderAleppoTable, 1000);
+
+    fetchAleppoTimes();
+    setInterval(renderAleppoTable, 1000);
+    setInterval(fetchAleppoTimes, 30 * 60 * 1000); // تحديث كل 30 دقيقة
+
+    // --- 7. المناسبات الدينية (إضافة بسيطة لتعمل) ---
+    function generateEvents() {
+      const eventsList = document.getElementById('eventsList');
+      if (!eventsList) return;
+      // نستخدم نفس منطقك السابق لكن مبسطاً
+      const now = new Date();
+      const base = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      function getHijriParts(d) {
+        const f = new Intl.DateTimeFormat('en-US-u-ca-islamic-umalqura', { day: 'numeric', month: 'numeric', year: 'numeric' });
+        const parts = f.formatToParts(d);
+        return { day: parseInt(parts.find(p => p.type === 'day').value), month: parseInt(parts.find(p => p.type === 'month').value), year: parseInt(parts.find(p => p.type === 'year').value) };
+      }
+      function findNext(tm, td, start) {
+        const d = new Date(start.getTime()); d.setHours(0,0,0,0);
+        for (let i = 0; i < 800; i++) {
+          const p = getHijriParts(d);
+          if (p.month === tm && p.day === td) return new Date(d.getTime());
+          d.setDate(d.getDate() + 1);
+        }
+        return null;
+      }
+      const ramadan = findNext(9, 1, base) || base;
+      const events = [
+        { name: 'بداية شهر رمضان', date: ramadan, icon: '🌙' },
+        { name: 'ليلة القدر (تقديرية)', date: findNext(9, 27, ramadan), icon: '✨' },
+        { name: 'عيد الفطر المبارك', date: findNext(10, 1, ramadan), icon: '🎉' },
+        { name: 'يوم عرفة', date: findNext(12, 9, ramadan), icon: '⛰️' },
+        { name: 'عيد الأضحى المبارك', date: findNext(12, 10, ramadan), icon: '🐑' },
+        { name: 'رأس السنة الهجرية', date: findNext(1, 1, base), icon: '📅' }
+      ].filter(e => e.date);
+      events.sort((a,b) => a.date - b.date);
+      const monthsAr = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+      const hijriMonths = ['محرّم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوّال','ذو القعدة','ذو الحجة'];
+      eventsList.innerHTML = events.map(ev => {
+        const hp = getHijriParts(ev.date);
+        return `<div class="event-card"><div class="event-icon">${ev.icon}</div><div class="event-info"><div class="event-name">${ev.name}</div><div class="event-date">${ev.date.getDate()} ${monthsAr[ev.date.getMonth()]} ${ev.date.getFullYear()} م<br>${hp.day} ${hijriMonths[hp.month-1]} ${hp.year} هـ</div></div></div>`;
+      }).join('');
+    }
+    generateEvents();
   </script>
 </body>
 </html>
