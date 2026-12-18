@@ -296,7 +296,6 @@
     const locationText = document.getElementById('locationText');
     let todayPrayerTimes = null, tomorrowFajrTime = null;
 
-    // إحداثيات المدن السورية
     const SYRIAN_CITIES = [
       { name: 'حلب', lat: 36.2021, lon: 37.1343, radius: 60 },
       { name: 'دمشق', lat: 33.5138, lon: 36.2765, radius: 50 },
@@ -328,15 +327,14 @@
       const date = new Date();
       const formattedDate = `${String(date.getDate()).padStart(2, '0')}-${String(date.getMonth() + 1).padStart(2, '0')}-${date.getFullYear()}`;
 
-      // تحديد الطريقة واسم المدينة
-      let method = 3; // MWL
+      let method = 3;
       let cityLabel = '';
       const syrianCity = detectSyrianCity(lat, lon);
       if (syrianCity) {
         method = 3;
         cityLabel = `🇸🇾 ${syrianCity} — رابطة العالم الإسلامي MWL`;
       } else if (isInTurkey(lat, lon)) {
-        method = 13; // Diyanet
+        method = 13;
         cityLabel = '🇹🇷 تركيا — Diyanet التركية';
       } else {
         method = 3;
@@ -392,7 +390,7 @@
     }
     setInterval(updateMainCountdown, 1000);
 
-    // بدء تحديد الموقع: GPS أولاً، وإن فشل نستخدم حلب كافتراضي
+    // تحديد موقع المستخدم
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         (pos) => fetchPrayerTimes(pos.coords.latitude, pos.coords.longitude),
@@ -449,13 +447,12 @@
 
     fetchAleppoTimes();
     setInterval(renderAleppoTable, 1000);
-    setInterval(fetchAleppoTimes, 30 * 60 * 1000); // تحديث كل 30 دقيقة
+    setInterval(fetchAleppoTimes, 30 * 60 * 1000);
 
-    // --- 7. المناسبات الدينية (إضافة بسيطة لتعمل) ---
+    // --- 7. المناسبات الدينية ---
     function generateEvents() {
       const eventsList = document.getElementById('eventsList');
       if (!eventsList) return;
-      // نستخدم نفس منطقك السابق لكن مبسطاً
       const now = new Date();
       const base = new Date(now.getFullYear(), now.getMonth(), now.getDate());
       function getHijriParts(d) {
