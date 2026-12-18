@@ -93,6 +93,23 @@
   .floating-controls { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; background: var(--bg-container); padding: 10px 20px; border-radius: 50px; box-shadow: 0 8px 25px rgba(0,0,0,0.4); border: 2px solid var(--container-border); z-index: 1000; }
   .float-btn { width: 45px; height: 45px; border-radius: 50%; border: none; background: var(--bg-card); color: var(--text-main); font-size: 1.2rem; cursor: pointer; display: flex; justify-content: center; align-items: center; transition: 0.2s; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
   .float-btn:hover { transform: translateY(-3px); background: var(--num-bg); color: var(--num-text); }
+
+  /* زر حول ونافذة منبثقة */
+  .about-btn { display: block; margin: 15px auto; padding: 10px 30px; background: var(--num-bg); color: var(--num-text); border: 1.5px solid var(--num-border); border-radius: 20px; font-size: 1rem; font-weight: 700; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.15); transition: transform 0.2s; font-family: inherit; }
+  .about-btn:hover { transform: scale(1.05); }
+  .about-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 4000; justify-content: center; align-items: center; padding: 20px; }
+  .about-overlay.show { display: flex; }
+  .about-modal { background: var(--bg-container); border: 2px solid var(--container-border); border-radius: 20px; max-width: 560px; width: 100%; max-height: 85vh; overflow-y: auto; padding: 20px; box-shadow: 0 16px 48px rgba(0,0,0,0.35); color: var(--text-main); display: flex; flex-direction: column; gap: 12px; }
+  .about-modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--border-color); padding-bottom: 10px; }
+  .about-modal-header h2 { color: var(--text-latin); font-size: 1.15rem; }
+  .about-close { background: transparent; border: none; font-size: 1.5rem; color: var(--text-latin); cursor: pointer; line-height: 1; }
+  .about-card { background: var(--bg-card); border-radius: 16px; padding: 18px 20px; border: 1.5px solid var(--border-color); color: var(--text-main); font-size: 0.95rem; line-height: 1.8; }
+  .about-card h3 { color: var(--text-latin); font-size: 1.05rem; margin-bottom: 8px; }
+  .about-card p { margin-bottom: 8px; }
+  .about-card ul { list-style: none; padding: 0; margin: 0; }
+  .about-card ul li { position: relative; padding-right: 22px; margin-bottom: 6px; font-weight: 600; }
+  .about-card ul li::before { content: '✦'; position: absolute; right: 0; color: var(--border-color-hover); font-size: 0.85rem; }
+  .about-version { display: inline-block; margin-top: 6px; padding: 3px 12px; border-radius: 14px; background: var(--prayer-bg); border: 1px solid var(--border-color); font-size: 0.78rem; color: var(--text-latin); font-weight: 700; font-family: 'Segoe UI', Tahoma, sans-serif; }
 </style>
 </head>
 <body>
@@ -177,6 +194,39 @@
     <div class="section-title">المناسبات الدينية</div>
     <div class="events-list" id="eventsList"></div>
 
+    <!-- زر حول -->
+    <button class="about-btn" id="aboutBtn">حول</button>
+
+    <!-- نافذة حول المنبثقة -->
+    <div class="about-overlay" id="aboutOverlay">
+      <div class="about-modal">
+        <div class="about-modal-header">
+          <h2>حول التطبيق</h2>
+          <button class="about-close" id="aboutCloseBtn" aria-label="إغلاق">✕</button>
+        </div>
+        <div class="about-card">
+          <h3>📖 التقويم الهجري الشامل</h3>
+          <p>تطبيق ويب متجاوب يعرض التاريخ الهجري والميلادي، وأوقات الصلاة الدقيقة حسب موقعك الجغرافي، مع عدّاد تنازلي للصلاة القادمة، والمناسبات الدينية، والأشهر الهجرية، وبوصلة القبلة، وتوقيت مدينة حلب.</p>
+        </div>
+        <div class="about-card">
+          <h3>✨ المميزات</h3>
+          <ul>
+            <li>توقيت حسب موقعك الفعلي (MWL لسوريا، Diyanet لتركيا).</li>
+            <li>جدول مواقيت مدينة حلب (رابطة العالم الإسلامي).</li>
+            <li>عدّاد تنازلي للصلاة القادمة وقدوم رمضان.</li>
+            <li>المناسبات الدينية بالتاريخين الهجري والميلادي.</li>
+            <li>بوصلة القبلة ولوحة ألوان متعددة.</li>
+            <li>وضع ليلي/متجاوب مع الجوال والحاسوب.</li>
+          </ul>
+        </div>
+        <div class="about-card">
+          <h3>🛠️ التقنيات المستخدمة</h3>
+          <p>HTML5 / CSS3 / JavaScript، مع Aladhan API لأوقات الصلاة، وIntl.DateTimeFormat للتقويم الهجري (أم القرى).</p>
+          <span class="about-version">الإصدار 1.5.0</span>
+        </div>
+      </div>
+    </div>
+
     <div class="section-title">الأشهر الهجرية</div>
     <div class="months">
       <div class="month-card"><div class="number">1</div><div class="month-name">محرّم</div></div>
@@ -214,6 +264,14 @@
     menuToggle.addEventListener('click', () => { sidebar.classList.add('open'); sidebarOverlay.classList.add('active'); });
     closeSidebar.addEventListener('click', () => { sidebar.classList.remove('open'); sidebarOverlay.classList.remove('active'); });
     sidebarOverlay.addEventListener('click', () => { sidebar.classList.remove('open'); sidebarOverlay.classList.remove('active'); });
+
+    // --- نافذة حول ---
+    const aboutBtn = document.getElementById('aboutBtn');
+    const aboutOverlay = document.getElementById('aboutOverlay');
+    const aboutCloseBtn = document.getElementById('aboutCloseBtn');
+    aboutBtn.addEventListener('click', () => aboutOverlay.classList.add('show'));
+    aboutCloseBtn.addEventListener('click', () => aboutOverlay.classList.remove('show'));
+    aboutOverlay.addEventListener('click', (e) => { if (e.target === aboutOverlay) aboutOverlay.classList.remove('show'); });
 
     // --- 2. الثيمات ---
     const root = document.documentElement;
@@ -334,14 +392,11 @@
       return lat >= 35.8 && lat <= 42.2 && lon >= 25.6 && lon <= 44.8;
     }
 
-    // تخزين أوقات الصلاة لموقع المستخدم
     let userPrayerTimes = null;
     let userTomorrowFajr = null;
     let userCityLabel = 'موقعك';
-    let userCoords = { lat: 36.2021, lon: 37.1343 };
 
     async function fetchPrayerTimes(lat, lon) {
-      userCoords = { lat, lon };
       const date = new Date();
       const formattedDate = `${String(date.getDate()).padStart(2, '0')}-${String(date.getMonth() + 1).padStart(2, '0')}-${date.getFullYear()}`;
 
@@ -378,7 +433,6 @@
         tomorrowFajrTime = data2.data.timings.Fajr;
         userTomorrowFajr = data2.data.timings.Fajr;
 
-        // تحديث جدول موقع المستخدم
         renderUserTable();
         updateMainCountdown();
       } catch (err) {
@@ -387,7 +441,6 @@
       }
     }
 
-    // جدول موقع المستخدم
     function renderUserTable() {
       if (!userPrayerTimes) return;
       const tbody = document.getElementById('userTbody');
@@ -458,7 +511,6 @@
     }
     setInterval(updateMainCountdown, 1000);
 
-    // تحديد موقع المستخدم
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         (pos) => fetchPrayerTimes(pos.coords.latitude, pos.coords.longitude),
@@ -469,7 +521,7 @@
       fetchPrayerTimes(36.2021, 37.1343);
     }
 
-    // --- 6. جدول حلب (ديناميكي بطريقة MWL) ---
+    // --- 6. جدول حلب ---
     let aleppoTimes = null;
 
     async function fetchAleppoTimes() {
